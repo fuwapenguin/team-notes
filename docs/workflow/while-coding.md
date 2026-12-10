@@ -1,6 +1,6 @@
 # Stage 1: while coding
 
-I build with [Claude Code](https://docs.claude.com/en/docs/claude-code/overview). Each app has its own setup, which loads when a session starts inside that folder:
+I design every change and review every diff. An AI assistant, [Claude Code](https://docs.claude.com/en/docs/claude-code/overview), does much of the typing, so my standards are enforced automatically instead of depending on anyone, me or the assistant, remembering them. Each app has its own setup, which loads when a session starts inside that folder:
 
 | Folder | Loads for |
 |---|---|
@@ -9,7 +9,7 @@ I build with [Claude Code](https://docs.claude.com/en/docs/claude-code/overview)
 
 The setup has five parts: **hooks** that run automatically, **rules** that apply to matching paths, **skills** with the project's conventions, **review agents**, and **command routines** that combine the agents. The project's architecture and standards are in each app's `CLAUDE.md`, and what applies to both in the root `CLAUDE.md`.
 
-The assistant writes most of the code, so the safety net is built around it: guards it cannot switch off, and checks that run whether or not it remembers to.
+The same checks apply whoever wrote a line: guards the assistant cannot switch off by itself (only I can allow a single exception), and checks that run on every edit and every turn.
 
 ## Hooks: what runs when
 
@@ -50,6 +50,8 @@ Hooks are wired in `apps/<app>/.claude/settings.json`; the scripts are in `apps/
 | `setup-health.sh` | Session start | Warns about leftover one-time exceptions and skills that are due for review |
 | `agent-lifecycle.sh` | A review agent starts or stops | Appends a line to `.claude/audit.log`: event, timing, agent type and id, session id; never prompts or output |
 | `audit-config.sh` | The Claude settings change | Appends a line to the audit log, so changes to the safety net itself leave a trace |
+
+One more script in `hooks/` is not a Claude Code hook: `compliance-register-warn.sh` runs from the git pre-push hook and lists compliance register rows still waiting for review. It never blocks.
 
 A few guards have a deliberate one-time exception: an empty file such as `.claude/.allow-build-filter` lets exactly one action through, and `setup-health.sh` reports any that are left behind.
 
@@ -108,9 +110,12 @@ The `definition-of-done` skill is one checklist used in three places: the featur
 
 Besides the automation, a few habits:
 
+- Own the design: I decide the architecture, the data model and the security rules, and write them down as decision records before the code.
+
 - Plan multi-step work in writing first, with a checklist I tick off as I go.
 - Run a review routine after every phase and before saying "done", and check every reviewer finding against the code before acting on it.
 - Verify against the source: read the file, run the command. A plan, an old note or a green check is a claim until it is checked.
 - Stage files by name, never everything at once.
+- Review as a solo developer: the rulesets need no human approval, because there is no second person. Instead every PR gets the review routine and my own read of the diff before I merge. In a team, set required approvals to 1.
 
 Next stage: [push-and-pull-requests.md](push-and-pull-requests.md).

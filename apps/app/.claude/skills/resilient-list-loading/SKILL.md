@@ -6,7 +6,7 @@ description: Loading contract for long or paginated Firestore list screens in Te
 # Resilient list loading
 
 End-to-end contract for any screen that loads a long or paginated Firestore list. The query shape
-(cursor, filters, `searchTerms`) lives in `pagination-search-patterns`; read both together.
+(cursor, filters, `searchTerms`) lives in `pagination-search-patterns` if installed.
 
 "Tenant" below means whatever scopes the data in this project (a business, company, project,
 school…). Pick one list screen that meets every box as the project's reference implementation and

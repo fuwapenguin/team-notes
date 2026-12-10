@@ -128,12 +128,6 @@ await firestore.collection(CollectionNames.users).doc('u1').set({'displayName': 
 `authForFakeFirestore` feeds the uid and claims into the fake's (partial) rules evaluation.
 See `fake-cloud-firestore.md`.
 
-## Google Sign-In
-
-Chain `MockGoogleSignIn` into `GoogleAuthProvider.credential` and
-`MockFirebaseAuth.signInWithCredential`; the API depends on the `google_sign_in` major version.
-See `google-sign-in-mocks.md`.
-
 ## Not hermetically testable: cover at integration / E2E or document the gap
 
 - **`applyActionCode`** is not implemented on `MockFirebaseAuth` (falls to `noSuchMethod`), so
@@ -149,5 +143,5 @@ one-line reason in the test file and cover the path at the integration or E2E la
 
 ## Related
 
-`fake-cloud-firestore.md`, `google-sign-in-mocks.md`; skills `unit-testing`, `journey-testing`
+`fake-cloud-firestore.md`; skills `unit-testing`, `journey-testing`
 (auth redirects), project error-mapping skills if installed.
