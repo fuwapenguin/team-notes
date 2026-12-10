@@ -1,13 +1,13 @@
 # Gates by risk
 
-Every risk is covered by more than one gate, on purpose: a gate can be skipped, misconfigured or simply miss something, and the next one still stands. Read across a row to see every layer between a mistake and the users.
+Most risks are covered by more than one gate, on purpose: a gate can be skipped, misconfigured or simply miss something, and the next one still stands. Where a row has a single gate, that is a known weak spot. Read across a row to see every layer between a mistake and the users.
 
 Columns: **Coding** = Claude Code hooks and review agents ([while-coding.md](while-coding.md)); **Push** = the pre-push hook; **PR** = CI and review on the pull request ([push-and-pull-requests.md](push-and-pull-requests.md)); **Release** = promotion, deploy and the checks after it ([after-merge.md](after-merge.md)).
 
 | Risk | Coding | Push | PR | Release |
 |---|---|---|---|---|
 | A secret in the code or history | `protect-secrets.sh` refuses edits to secret files; `block-credential-leak.sh` | gitleaks on the pushed commits | `secret-scan`: gitleaks over the full history | Secrets live only in GitHub environments, per environment ([deployment.md](../development/deployment.md#secrets-and-where-they-live)) |
-| Code that does not compile or analyze | `run-analyze.sh` / `run-lint.sh` at the end of each turn | Analyzer on `dev`, `staging`, `main` | `app` and `backend` jobs | The same CI on every promotion |
+| Code that does not compile or analyze | `run-analyze.sh` / `run-lint.sh` at the end of each turn | Analyzer and tests on every branch push | `app` and `backend` jobs | The same CI on every promotion |
 | A regression in behaviour | `require-test-for-new-code.sh`; `testing` agent; `/test-feature` | App tests and backend unit tests | All test suites, emulator tests included | Nightly full run; smoke test after deploy |
 | Security rules that allow too much | `security` agent; `/audit-change` | | Rules tests: every allow and every deny | `/pre-release` security sweep |
 | A broken sign-in or permission check | `security` agent; `bug-hunter` | | Function tests on the emulators | `launch-gate` before a promotion |

@@ -13,7 +13,9 @@ git config core.hooksPath .githooks
 | Push to | Runs |
 |---|---|
 | Any branch | `.githooks/secret-scan.sh`: gitleaks scans only the commits being pushed. Without gitleaks installed, the push is refused |
-| `dev`, `staging` or `main` | Also: a reminder of open compliance items (never blocks), `dart analyze --fatal-infos`, the app tests and the backend unit tests |
+| Any branch with commits | Also: a reminder of open compliance items (never blocks), `dart analyze --fatal-infos`, the app tests (golden tests excluded) and the backend unit tests. Pushing only tags or a branch deletion skips these |
+
+`dev`, `staging` and `main` only take pull requests, so these checks run where they matter: on the feature branch, before the PR is opened.
 
 The emulator suites are left to CI; they take too long for every push. In a real emergency `git push --no-verify` skips the hook, and the pull request says why.
 

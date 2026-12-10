@@ -13,7 +13,7 @@ Firebase clients talk to Firestore directly and the app can be modified, so a ch
 - Every client permission is in `firestore.rules` and covered by allow **and** deny tests on the emulator.
 - Clients write directly only when the rules can validate fields, sizes, roles and timestamps (notes, team name).
 - Lookups, writes to other users' data and multi-document changes (membership, export, account deletion) are callables using the Admin SDK, with zod validation and explicit ownership checks.
-- Audit entries are written only by server triggers.
+- Audit entries are written only by server code (triggers and callables, through the Admin SDK); the rules deny every client write to `auditLog`.
 
 ## Consequences
 - Note writes stay fast and work offline.

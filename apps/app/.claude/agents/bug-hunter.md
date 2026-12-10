@@ -15,7 +15,6 @@ skills:
   - riverpod-development
   - freezed-models
   - firebase-helper
-  - pagination-search-patterns
   - authentication-flow
 ---
 

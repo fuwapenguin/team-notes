@@ -93,7 +93,7 @@ git config core.hooksPath .githooks
 ```
 
 - **Every push, any branch:** `.githooks/secret-scan.sh` scans the pushed commits with gitleaks. Install gitleaks first; without it the push is refused.
-- **A push to `dev`, `staging` or `main`:** also `dart analyze --fatal-infos`, the app tests (golden tests excluded) and the backend unit tests (`npm test`).
+- **Every push of a branch with commits:** also `dart analyze --fatal-infos`, the app tests (golden tests excluded) and the backend unit tests (`npm test`). Pushing only tags or deleting a branch skips them. `dev`, `staging` and `main` only take pull requests, so in practice these checks run on feature branches, before the PR.
 
 Bypass only in a real emergency with `git push --no-verify`, and say why in the PR.
 
