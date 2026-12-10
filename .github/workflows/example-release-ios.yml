@@ -1,0 +1,180 @@
+# EXAMPLE ONLY: builds a signed iOS archive for one flavor and uploads it to TestFlight.
+# It never runs on its own (manual dispatch only) and stops in its first job unless the
+# repository variable TN_ENABLE_RELEASE_WORKFLOWS is "true". It also needs the iOS
+# schemes, which this template does not have yet (docs/development/flavors.md).
+# Flavor -> branch -> GitHub environment: staging -> staging -> staging, prod -> main -> production.
+# Both land in TestFlight; an App Store release is submitted by hand in App Store Connect.
+# To adopt (docs/development/deployment.md):
+#   1. Add the iOS schemes and per-flavor bundle ids; point each flavor at its Firebase project.
+#      The build job stops early while ios/Runner.xcodeproj has no shared scheme for the flavor.
+#   2. Create the App Store Connect records and do the first upload by hand. Then set the
+#      repository variable TN_BUILD_NUMBER_OFFSET (required) to at least its build number.
+#   3. Per environment: variables TN_APPLE_TEAM_ID, TN_IOS_BUNDLE_ID, TN_IOS_PROFILE_NAME and the
+#      placeholder secrets below. Limit each environment to its own branch; `production` gets
+#      required reviewers.
+#   4. To build on merge, replace `workflow_dispatch` with `push` and derive the flavor from the branch.
+#   5. Apple marks `altool --upload-app` deprecated in favour of `altool --upload-package`, which also
+#      needs --apple-id, --bundle-id, --bundle-version and --bundle-short-version-string
+#      (help.apple.com/asc/appsaltool). Switch the upload step to it, or to Transporter, when adopting.
+name: Example - Release iOS
+
+on:
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: Flavor to build (must match the branch you run from)
+        type: choice
+        required: true
+        options:
+          - staging
+          - prod
+
+concurrency:
+  group: example-release-ios-${{ inputs.flavor }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.50.2"
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      environment: ${{ steps.map.outputs.environment }}
+    steps:
+      - name: Release workflows are switched off unless enabled
+        id: map
+        env:
+          ENABLED: ${{ vars.TN_ENABLE_RELEASE_WORKFLOWS }}
+          FLAVOR: ${{ inputs.flavor }}
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$ENABLED" != "true" ]; then
+            echo "::error::Example workflow. Set the repository variable TN_ENABLE_RELEASE_WORKFLOWS to 'true' to use it."
+            exit 1
+          fi
+          case "$FLAVOR:$REF" in
+            staging:refs/heads/staging) echo "environment=staging" >> "$GITHUB_OUTPUT" ;;
+            prod:refs/heads/main) echo "environment=production" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Flavor '$FLAVOR' builds only from its own branch (staging: staging, prod: main), not '$REF'."; exit 1 ;;
+          esac
+
+  build-and-upload:
+    needs: guard
+    if: vars.TN_ENABLE_RELEASE_WORKFLOWS == 'true'
+    runs-on: macos-15
+    timeout-minutes: 60
+    environment: ${{ needs.guard.outputs.environment }}
+    defaults:
+      run:
+        working-directory: apps/app
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      # `flutter build ipa --flavor` fails without a shared Xcode scheme of that name.
+      - name: The iOS scheme for the flavor exists
+        env:
+          FLAVOR: ${{ inputs.flavor }}
+        run: |
+          if [ ! -f "ios/Runner.xcodeproj/xcshareddata/xcschemes/${FLAVOR}.xcscheme" ]; then
+            echo "::error::No shared Xcode scheme '${FLAVOR}'. Add the iOS schemes first (docs/development/flavors.md, Add the iOS schemes)."
+            exit 1
+          fi
+
+      - name: Compute the build number
+        id: build_number
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+          OFFSET: ${{ vars.TN_BUILD_NUMBER_OFFSET }}
+        run: |
+          case "$OFFSET" in
+            ''|*[!0-9]*) echo "::error::Set the repository variable TN_BUILD_NUMBER_OFFSET to a whole number (docs/development/deployment.md, Versioning)."; exit 1 ;;
+          esac
+          echo "value=$((RUN_NUMBER + 10#$OFFSET))" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Install the signing certificate and profile
+        env:
+          CERT_P12_B64: ${{ secrets.TN_IOS_CERT_P12_B64 }}
+          CERT_PASSWORD: ${{ secrets.TN_IOS_CERT_PASSWORD }}
+          PROFILE_B64: ${{ secrets.TN_IOS_PROFILE_B64 }}
+        run: |
+          umask 077
+          KEYCHAIN="$RUNNER_TEMP/release.keychain-db"
+          KEYCHAIN_PASSWORD="$(openssl rand -hex 24)"
+          printf '%s' "$CERT_P12_B64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security set-keychain-settings -lut 3600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          mkdir -p "$HOME/Library/MobileDevice/Provisioning Profiles"
+          printf '%s' "$PROFILE_B64" | base64 --decode > "$HOME/Library/MobileDevice/Provisioning Profiles/release.mobileprovision"
+          rm -f "$RUNNER_TEMP/cert.p12"
+
+      - name: Write ExportOptions.plist
+        env:
+          TEAM_ID: ${{ vars.TN_APPLE_TEAM_ID }}
+          BUNDLE_ID: ${{ vars.TN_IOS_BUNDLE_ID }}
+          PROFILE_NAME: ${{ vars.TN_IOS_PROFILE_NAME }}
+        run: |
+          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>method</key>
+            <string>app-store-connect</string>
+            <key>teamID</key>
+            <string>${TEAM_ID}</string>
+            <key>signingStyle</key>
+            <string>manual</string>
+            <key>provisioningProfiles</key>
+            <dict>
+              <key>${BUNDLE_ID}</key>
+              <string>${PROFILE_NAME}</string>
+            </dict>
+          </dict>
+          </plist>
+          EOF
+
+      - name: Build the IPA
+        env:
+          FLAVOR: ${{ inputs.flavor }}
+          BUILD_NUMBER: ${{ steps.build_number.outputs.value }}
+        run: flutter build ipa --release --flavor "$FLAVOR" -t "lib/main_${FLAVOR}.dart" --build-number="$BUILD_NUMBER" --export-options-plist="$RUNNER_TEMP/ExportOptions.plist"
+
+      - name: Upload to TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.TN_ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.TN_ASC_ISSUER_ID }}
+          ASC_KEY_P8_B64: ${{ secrets.TN_ASC_KEY_P8_B64 }}
+        run: |
+          umask 077
+          mkdir -p "$HOME/.appstoreconnect/private_keys"
+          printf '%s' "$ASC_KEY_P8_B64" | base64 --decode > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          xcrun altool --upload-app --type ios -f build/ios/ipa/*.ipa --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID"
+
+      - name: Remove signing material
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/release.keychain-db" || true
+          rm -f "$HOME/Library/MobileDevice/Provisioning Profiles/release.mobileprovision"
+          rm -rf "$HOME/.appstoreconnect/private_keys"

@@ -1,0 +1,8 @@
+{
+  "projects": {
+    "default": "demo-team-notes",
+    "development": "demo-team-notes-dev",
+    "staging": "demo-team-notes-stg",
+    "production": "demo-team-notes-prod"
+  }
+}

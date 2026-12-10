@@ -1,0 +1,150 @@
+# EXAMPLE ONLY: builds a signed Android App Bundle for one flavor and uploads it to Google Play.
+# It never runs on its own (manual dispatch only) and stops in its first job unless the
+# repository variable TN_ENABLE_RELEASE_WORKFLOWS is "true".
+# Flavor -> branch -> GitHub environment -> Play track:
+#   dev -> dev -> development -> internal
+#   staging -> staging -> staging -> alpha (closed testing)
+#   prod -> main -> production -> production, uploaded as a draft you release in Play Console
+# To adopt (docs/development/deployment.md):
+#   1. Point each flavor at its real Firebase project (docs/development/flavors.md).
+#   2. Give android/app/build.gradle.kts a release signingConfig that reads android/key.properties.
+#   3. Create the Play apps (one package per flavor) and upload the first bundle by hand. Then set
+#      the repository variable TN_BUILD_NUMBER_OFFSET (required) to at least its build number.
+#   4. Add the placeholder secrets below to each GitHub environment. Limit each environment to its
+#      own branch; `production` gets required reviewers.
+#   5. To build on merge, replace `workflow_dispatch` with `push` and derive the flavor from the branch.
+name: Example - Release Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: Flavor to build (must match the branch you run from)
+        type: choice
+        required: true
+        options:
+          - dev
+          - staging
+          - prod
+
+concurrency:
+  group: example-release-android-${{ inputs.flavor }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.50.2"
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      environment: ${{ steps.map.outputs.environment }}
+      track: ${{ steps.map.outputs.track }}
+      status: ${{ steps.map.outputs.status }}
+      package: ${{ steps.map.outputs.package }}
+    steps:
+      - name: Release workflows are switched off unless enabled
+        id: map
+        env:
+          ENABLED: ${{ vars.TN_ENABLE_RELEASE_WORKFLOWS }}
+          FLAVOR: ${{ inputs.flavor }}
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$ENABLED" != "true" ]; then
+            echo "::error::Example workflow. Set the repository variable TN_ENABLE_RELEASE_WORKFLOWS to 'true' to use it."
+            exit 1
+          fi
+          case "$FLAVOR:$REF" in
+            dev:refs/heads/dev) ENVIRONMENT=development; TRACK=internal; STATUS=completed; PACKAGE=dev.example.team_notes.dev ;;
+            staging:refs/heads/staging) ENVIRONMENT=staging; TRACK=alpha; STATUS=completed; PACKAGE=dev.example.team_notes.stg ;;
+            prod:refs/heads/main) ENVIRONMENT=production; TRACK=production; STATUS=draft; PACKAGE=dev.example.team_notes ;;
+            *) echo "::error::Flavor '$FLAVOR' builds only from its own branch (dev: dev, staging: staging, prod: main), not '$REF'."; exit 1 ;;
+          esac
+          {
+            echo "environment=$ENVIRONMENT"
+            echo "track=$TRACK"
+            echo "status=$STATUS"
+            echo "package=$PACKAGE"
+          } >> "$GITHUB_OUTPUT"
+
+  build-and-upload:
+    needs: guard
+    if: vars.TN_ENABLE_RELEASE_WORKFLOWS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ needs.guard.outputs.environment }}
+    defaults:
+      run:
+        working-directory: apps/app
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Compute the build number
+        id: build_number
+        env:
+          RUN_NUMBER: ${{ github.run_number }}
+          OFFSET: ${{ vars.TN_BUILD_NUMBER_OFFSET }}
+        run: |
+          case "$OFFSET" in
+            ''|*[!0-9]*) echo "::error::Set the repository variable TN_BUILD_NUMBER_OFFSET to a whole number (docs/development/deployment.md, Versioning)."; exit 1 ;;
+          esac
+          echo "value=$((RUN_NUMBER + 10#$OFFSET))" >> "$GITHUB_OUTPUT"
+
+      - name: Setup Java
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Write the upload keystore
+        env:
+          KEYSTORE_B64: ${{ secrets.TN_ANDROID_KEYSTORE_B64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.TN_ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.TN_ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.TN_ANDROID_KEY_PASSWORD }}
+        run: |
+          umask 077
+          printf '%s' "$KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/upload-keystore.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/upload-keystore.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=$KEY_ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > android/key.properties
+
+      # Version name from pubspec.yaml; the build number must rise with every upload.
+      - name: Build the app bundle
+        env:
+          FLAVOR: ${{ inputs.flavor }}
+          BUILD_NUMBER: ${{ steps.build_number.outputs.value }}
+        run: flutter build appbundle --release --flavor "$FLAVOR" -t "lib/main_${FLAVOR}.dart" --build-number="$BUILD_NUMBER"
+
+      - name: Upload to Google Play
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.TN_PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ needs.guard.outputs.package }}
+          releaseFiles: apps/app/build/app/outputs/bundle/${{ inputs.flavor }}Release/app-${{ inputs.flavor }}-release.aab
+          tracks: ${{ needs.guard.outputs.track }}
+          status: ${{ needs.guard.outputs.status }}
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload-keystore.jks" android/key.properties

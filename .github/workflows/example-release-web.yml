@@ -1,0 +1,131 @@
+# EXAMPLE ONLY: builds the web app for one flavor and deploys it to Firebase Hosting.
+# It never runs on its own (manual dispatch only) and stops in its first job unless the
+# repository variable TN_ENABLE_RELEASE_WORKFLOWS is "true". The project ids in
+# apps/backend/.firebaserc start with `demo-`, the Firebase prefix for demo projects without
+# live resources; they are not projects you own, so an enabled run has nothing to deploy to
+# until you replace them.
+# Flavor -> branch -> GitHub environment and .firebaserc alias:
+#   dev -> dev -> development, staging -> staging -> staging, prod -> main -> production
+# To adopt (docs/development/deployment.md):
+#   1. Point each flavor at its real Firebase project (docs/development/flavors.md).
+#   2. Add the `hosting` block from deployment.md to apps/backend/firebase.json.
+#   3. Per environment set TN_GCP_WIF_PROVIDER and TN_GCP_DEPLOY_SA. Limit each environment to its
+#      own branch; `production` gets required reviewers.
+#   4. To deploy on merge, replace `workflow_dispatch` with `push` and derive the flavor from the branch.
+name: Example - Release web
+
+on:
+  workflow_dispatch:
+    inputs:
+      flavor:
+        description: Flavor to build (must match the branch you run from)
+        type: choice
+        required: true
+        options:
+          - dev
+          - staging
+          - prod
+
+concurrency:
+  group: example-release-web-${{ inputs.flavor }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.50.2"
+  NODE_VERSION: "24"
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    outputs:
+      environment: ${{ steps.map.outputs.environment }}
+    steps:
+      - name: Release workflows are switched off unless enabled
+        id: map
+        env:
+          ENABLED: ${{ vars.TN_ENABLE_RELEASE_WORKFLOWS }}
+          FLAVOR: ${{ inputs.flavor }}
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$ENABLED" != "true" ]; then
+            echo "::error::Example workflow. Set the repository variable TN_ENABLE_RELEASE_WORKFLOWS to 'true' to use it."
+            exit 1
+          fi
+          case "$FLAVOR:$REF" in
+            dev:refs/heads/dev) echo "environment=development" >> "$GITHUB_OUTPUT" ;;
+            staging:refs/heads/staging) echo "environment=staging" >> "$GITHUB_OUTPUT" ;;
+            prod:refs/heads/main) echo "environment=production" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::Flavor '$FLAVOR' builds only from its own branch (dev: dev, staging: staging, prod: main), not '$REF'."; exit 1 ;;
+          esac
+
+  build-and-deploy:
+    needs: guard
+    if: vars.TN_ENABLE_RELEASE_WORKFLOWS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: ${{ needs.guard.outputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Hosting is configured
+        working-directory: apps/backend
+        run: |
+          if ! jq -e '.hosting' firebase.json > /dev/null; then
+            echo "::error::apps/backend/firebase.json has no hosting block. Add it first (docs/development/deployment.md)."
+            exit 1
+          fi
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Build the web app
+        working-directory: apps/app
+        env:
+          FLAVOR: ${{ inputs.flavor }}
+        run: |
+          flutter pub get
+          flutter build web --release -t "lib/main_${FLAVOR}.dart"
+
+      - name: Copy the build next to firebase.json
+        run: |
+          rm -rf apps/backend/web-dist
+          cp -R apps/app/build/web apps/backend/web-dist
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Install Firebase CLI (pinned)
+        working-directory: apps/backend
+        run: |
+          npm ci --prefix ci/firebase-cli --no-audit --no-fund
+          mkdir -p ci/firebase-cli/bin
+          ln -sf ../node_modules/.bin/firebase ci/firebase-cli/bin/firebase
+          echo "$GITHUB_WORKSPACE/apps/backend/ci/firebase-cli/bin" >> "$GITHUB_PATH"
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.TN_GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.TN_GCP_DEPLOY_SA }}
+
+      - name: Deploy to Firebase Hosting
+        working-directory: apps/backend
+        env:
+          TARGET: ${{ needs.guard.outputs.environment }}
+        run: firebase deploy --non-interactive --only hosting --project "$TARGET"

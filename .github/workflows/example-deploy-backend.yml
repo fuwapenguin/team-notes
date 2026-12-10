@@ -1,0 +1,109 @@
+# EXAMPLE ONLY: deploys Firestore rules, indexes and Cloud Functions to one environment.
+# It never runs on its own (manual dispatch only) and stops in its first job unless the
+# repository variable TN_ENABLE_RELEASE_WORKFLOWS is "true". The project ids in
+# apps/backend/.firebaserc start with `demo-`, the Firebase prefix for demo projects without
+# live resources; they are not projects you own, so an enabled run has nothing to deploy to
+# until you replace them.
+# To adopt (docs/development/deployment.md):
+#   1. Put your real project ids in apps/backend/.firebaserc (aliases development, staging, production).
+#   2. Create GitHub environments `development`, `staging`, `production`, each limited to its
+#      own branch (dev, staging, main); give `production` required reviewers. Per environment
+#      set the variables TN_GCP_WIF_PROVIDER and TN_GCP_DEPLOY_SA (Workload Identity Federation).
+#   3. To deploy on merge, replace `workflow_dispatch` with `push` on the three branches and
+#      derive the environment from the branch instead of the input.
+name: Example - Deploy backend
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment (must match the branch you run from)
+        type: choice
+        required: true
+        options:
+          - development
+          - staging
+          - production
+
+concurrency:
+  group: example-deploy-backend-${{ inputs.environment }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Release workflows are switched off unless enabled
+        env:
+          ENABLED: ${{ vars.TN_ENABLE_RELEASE_WORKFLOWS }}
+          TARGET: ${{ inputs.environment }}
+          REF: ${{ github.ref }}
+        run: |
+          if [ "$ENABLED" != "true" ]; then
+            echo "::error::Example workflow. Set the repository variable TN_ENABLE_RELEASE_WORKFLOWS to 'true' to use it."
+            exit 1
+          fi
+          case "$TARGET:$REF" in
+            development:refs/heads/dev | staging:refs/heads/staging | production:refs/heads/main) echo "Deploying $REF to $TARGET." ;;
+            *) echo "::error::'$TARGET' deploys only from its own branch (development: dev, staging: staging, production: main), not '$REF'."; exit 1 ;;
+          esac
+
+  deploy:
+    needs: guard
+    if: vars.TN_ENABLE_RELEASE_WORKFLOWS == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Production waits here for a required reviewer: the explicit yes.
+    environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: apps/backend
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: apps/backend/functions/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci --prefix functions
+
+      - name: Lint, build and unit tests
+        run: |
+          npm --prefix functions run lint
+          npm --prefix functions run build
+          npm --prefix functions test
+
+      - name: Install Firebase CLI (pinned)
+        run: |
+          npm ci --prefix ci/firebase-cli --no-audit --no-fund
+          mkdir -p ci/firebase-cli/bin
+          ln -sf ../node_modules/.bin/firebase ci/firebase-cli/bin/firebase
+          echo "$GITHUB_WORKSPACE/apps/backend/ci/firebase-cli/bin" >> "$GITHUB_PATH"
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: ${{ vars.TN_GCP_WIF_PROVIDER }}
+          service_account: ${{ vars.TN_GCP_DEPLOY_SA }}
+
+      - name: Deploy rules, indexes and functions
+        env:
+          TARGET: ${{ inputs.environment }}
+        run: firebase deploy --non-interactive --only firestore,functions --project "$TARGET"

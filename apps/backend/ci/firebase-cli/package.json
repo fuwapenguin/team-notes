@@ -1,0 +1,8 @@
+{
+  "name": "firebase-cli-pin",
+  "private": true,
+  "description": "Pins the Firebase CLI used by CI for the emulator suites.",
+  "dependencies": {
+    "firebase-tools": "15.38.1"
+  }
+}

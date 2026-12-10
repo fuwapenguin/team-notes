@@ -1,0 +1,49 @@
+#!/bin/bash
+# .githooks/pre-push
+# Every push, any branch: scans the pushed commits for secrets (secret-scan.sh).
+# A push to main also runs `dart analyze --fatal-infos`, `flutter test` and the backend unit tests.
+# Bypass in a genuine emergency with `git push --no-verify` and justify it in the PR.
+#
+# Enable once per clone:
+#
+#     git config core.hooksPath .githooks
+
+set -e
+
+PROTECTED_BRANCHES="^(refs/heads/)?main$"
+
+PUSHED_REFS=()
+TOUCHES_PROTECTED=0
+while read -r LOCAL_REF LOCAL_SHA REMOTE_REF REMOTE_SHA; do
+  [ -z "$LOCAL_REF" ] && continue
+  PUSHED_REFS+=("$LOCAL_REF $LOCAL_SHA $REMOTE_REF $REMOTE_SHA")
+  if [[ "$REMOTE_REF" =~ $PROTECTED_BRANCHES ]] || [[ "$LOCAL_REF" =~ $PROTECTED_BRANCHES ]]; then
+    TOUCHES_PROTECTED=1
+  fi
+done
+
+ROOT="$(git rev-parse --show-toplevel)"
+bash "$ROOT/.githooks/secret-scan.sh" "${PUSHED_REFS[@]}"
+
+[ "$TOUCHES_PROTECTED" -eq 0 ] && exit 0
+
+echo "pre-push: main detected — running analyze and tests"
+CLAUDE_PROJECT_DIR="$ROOT/apps/app" bash "$ROOT/apps/app/.claude/hooks/compliance-register-warn.sh" || true
+
+# `dart analyze`, not `flutter analyze`: the latter drops riverpod_lint findings.
+if ! (cd "$ROOT/apps/app" && dart analyze --fatal-infos); then
+  echo "pre-push: analyze failed. Fix the issues or bypass with 'git push --no-verify'."
+  exit 1
+fi
+
+if ! (cd "$ROOT/apps/app" && flutter test); then
+  echo "pre-push: app tests failed."
+  exit 1
+fi
+
+if ! (cd "$ROOT/apps/backend/functions" && npm test); then
+  echo "pre-push: backend unit tests failed."
+  exit 1
+fi
+
+echo "pre-push: all checks passed."

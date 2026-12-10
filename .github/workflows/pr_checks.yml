@@ -1,0 +1,152 @@
+name: PR Checks
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.50.2"
+  NODE_VERSION: "24"
+
+jobs:
+  secret-scan:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+
+      # HEAD's whole history, not a range: a force push or a new branch cannot slip commits past it.
+      - name: Secret scan (gitleaks)
+        env:
+          GITLEAKS_VERSION: "8.30.1"
+        run: |
+          set -euo pipefail
+          ASSET=linux_x64
+          SUM=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+          TARBALL="gitleaks_${GITLEAKS_VERSION}_${ASSET}.tar.gz"
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o "$TARBALL" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/${TARBALL}"
+          echo "${SUM}  ${TARBALL}" | sha256sum -c -
+          tar -xzf "$TARBALL" gitleaks
+          SCAN_STATUS=0
+          ./gitleaks git "$GITHUB_WORKSPACE" --config "$GITHUB_WORKSPACE/.gitleaks.toml" \
+            --log-opts="--full-history --diff-merges=remerge --diff-filter=uxdb HEAD" \
+            --exit-code 2 --verbose --redact --no-banner --no-color --log-level warn 2>&1 | tee gitleaks.log || SCAN_STATUS=$?
+          if [ "$SCAN_STATUS" -eq 2 ]; then
+            echo "::error::gitleaks found a possible secret (see above)."
+            exit 1
+          fi
+          if [ "$SCAN_STATUS" -ne 0 ] || grep -qE '^[^ ]+ (ERR|FTL) |stderr is not empty' gitleaks.log; then
+            echo "::error::The secret scan did not complete (gitleaks exit $SCAN_STATUS)."
+            exit 1
+          fi
+
+  app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/app
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install Dependencies
+        run: flutter pub get
+
+      - name: Generated code is committed and current
+        run: |
+          flutter gen-l10n
+          dart run build_runner build --delete-conflicting-outputs
+          test -z "$(git status --porcelain)" || { git status --porcelain; git diff; exit 1; }
+
+      # Not `flutter analyze`: it drops riverpod_lint (analyzer plugin) findings.
+      - name: Dart Analyze
+        run: dart analyze --fatal-infos
+
+      - name: Dart format
+        run: dart format --output=none --set-exit-if-changed lib test
+
+      - name: Flutter Test (with coverage)
+        run: flutter test --coverage
+
+  backend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/backend/functions
+    steps:
+      - name: Checkout Repo
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: apps/backend/functions/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Format check (Prettier)
+        run: npm run format:check
+
+      - name: Build (tsc)
+        run: npm run build
+
+      - name: Type-check tests (tsc)
+        run: npm run typecheck
+
+      - name: Unit tests (offline)
+        run: npm test
+
+      - name: Setup Java (Firebase emulators)
+        uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4.9.1
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Cache Firebase emulator binaries
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: ~/.cache/firebase/emulators
+          key: firebase-emulators-${{ runner.os }}
+
+      # Pinned in apps/backend/ci/firebase-cli and rebuilt by `npm ci` every job.
+      - name: Install Firebase CLI
+        working-directory: apps/backend
+        run: |
+          npm ci --prefix ci/firebase-cli --no-audit --no-fund
+          mkdir -p ci/firebase-cli/bin
+          ln -sf ../node_modules/.bin/firebase ci/firebase-cli/bin/firebase
+          echo "$GITHUB_WORKSPACE/apps/backend/ci/firebase-cli/bin" >> "$GITHUB_PATH"
+
+      - name: Firestore security rules tests (emulator)
+        run: npm run test:rules:emul
+
+      - name: Online tests (emulator)
+        run: npm run test:online:emul

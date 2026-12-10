@@ -1,0 +1,18 @@
+version: 2
+updates:
+  - package-ecosystem: pub
+    directory: /apps/app
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /apps/backend/functions
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /apps/backend/ci/firebase-cli
+    schedule:
+      interval: monthly
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

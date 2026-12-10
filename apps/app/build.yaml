@@ -1,0 +1,7 @@
+targets:
+  $default:
+    builders:
+      # Generated parts keep build_runner's 80-column layout, so `dart format` at page width 160 leaves them unchanged.
+      source_gen:combining_builder:
+        options:
+          preamble: "// dart format width=80"

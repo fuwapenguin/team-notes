@@ -1,0 +1,37 @@
+include: package:flutter_lints/flutter.yaml
+
+linter:
+  rules:
+    unawaited_futures: true
+    avoid_dynamic_calls: true
+    cancel_subscriptions: true
+    close_sinks: true
+
+# A pinned local copy: a version pin alone lets the analysis server resolve new
+# releases of the plugin's dependencies on every run, and run them.
+plugins:
+  riverpod_lint:
+    path: third_party/riverpod_lint
+
+formatter:
+  trailing_commas: preserve
+  page_width: 160
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    invalid_annotation_target: ignore
+  exclude:
+    - docs/**
+    - backend/**
+    - third_party/**
+    - build/**
+    # gen-l10n output: it still emits the SDK Material delegates that Flutter 3.50 marks deprecated, and
+    # has no option to emit the material_ui ones. The app uses tnLocalizationsDelegates, not this list.
+    - lib/localization/app_localizations.dart
+    - android/**
+    - ios/**
+    - web/**

@@ -1,0 +1,48 @@
+# EXAMPLE: promotion order check (dev -> staging -> main).
+# It reads only branch names: no checkout, no secrets, no write token.
+# It does nothing until the repository variable TN_ENFORCE_BRANCH_FLOW is "true",
+# because this template has only `main` today and every PR into main would fail.
+# To adopt: create `dev` and `staging`, set the variable, and add `branch-flow`
+# as a required check on `staging` and `main` (docs/development/git-workflow.md).
+# Once adopted, delete the job's `if:` line: GitHub does not document whether
+# variables reach runs from fork PRs, and a skipped job counts as passed.
+name: Example - Branch flow
+
+on:
+  pull_request:
+    # `edited` covers a PR whose base branch is changed after the check passed.
+    types: [opened, edited, synchronize, reopened]
+    branches:
+      - staging
+      - main
+
+permissions: {}
+
+jobs:
+  branch-flow:
+    if: vars.TN_ENFORCE_BRANCH_FLOW == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      # Branch names arrive through env, never pasted into the script.
+      - name: Check the promotion order
+        env:
+          BASE_BRANCH: ${{ github.base_ref }}
+          HEAD_BRANCH: ${{ github.head_ref }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          THIS_REPO: ${{ github.repository }}
+        run: |
+          echo "PR: $HEAD_REPO:$HEAD_BRANCH -> $BASE_BRANCH"
+          if [ "$HEAD_REPO" != "$THIS_REPO" ]; then
+            echo "::error::Pull requests into '$BASE_BRANCH' must come from this repository, not a fork."
+            exit 1
+          fi
+          if [ "$BASE_BRANCH" = "staging" ] && [ "$HEAD_BRANCH" != "dev" ]; then
+            echo "::error::Pull requests into 'staging' must come from 'dev'."
+            exit 1
+          fi
+          if [ "$BASE_BRANCH" = "main" ] && [ "$HEAD_BRANCH" != "staging" ]; then
+            echo "::error::Pull requests into 'main' must come from 'staging'."
+            exit 1
+          fi
+          echo "Branch flow OK."

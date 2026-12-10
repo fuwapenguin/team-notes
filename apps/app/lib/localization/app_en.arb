@@ -1,0 +1,232 @@
+{
+  "@@locale": "en",
+  "appTitle": "Team Notes",
+  "retry": "Try again",
+  "cancel": "Cancel",
+  "save": "Save",
+  "delete": "Delete",
+  "close": "Close",
+  "stateErrorTitle": "Something went wrong",
+  "fieldRequired": "This field is required.",
+  "fieldTooLong": "Use at most {max} characters.",
+  "@fieldTooLong": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "emailLabel": "Email",
+  "passwordLabel": "Password",
+  "confirmPasswordLabel": "Repeat password",
+  "displayNameLabel": "Your name",
+  "emailInvalid": "Enter a valid email address.",
+  "passwordTooShort": "Use at least {min} characters.",
+  "@passwordTooShort": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "passwordsDoNotMatch": "The passwords do not match.",
+  "signInTitle": "Sign in",
+  "signInButton": "Sign in",
+  "signInNoAccount": "No account yet? Create one",
+  "signUpTitle": "Create an account",
+  "signUpButton": "Create account",
+  "signUpHaveAccount": "Already have an account? Sign in",
+  "signOut": "Sign out",
+  "verifyEmailTitle": "Verify your email",
+  "verifyEmailBody": "Open the verification link we emailed to {email}. Once your email is verified you can use Team Notes, and teams can add you.",
+  "@verifyEmailBody": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "verifyEmailBodyNoAddress": "Open the verification link we emailed to you. Once your email is verified you can use Team Notes, and teams can add you.",
+  "verifyEmailSpamHint": "No email? Check your spam folder or send a new link.",
+  "verifyEmailConfirmButton": "I've verified my email",
+  "verifyEmailResendButton": "Send a new link",
+  "verifyEmailResendCooldown": "Send a new link in {seconds} s",
+  "@verifyEmailResendCooldown": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
+  "verifyEmailSent": "A new link is on its way.",
+  "verifyEmailAccountButton": "Account and data",
+  "teamsTitle": "Your teams",
+  "teamsEmptyTitle": "No teams yet",
+  "teamsEmptyBody": "Create a team to start sharing notes.",
+  "teamsLoadError": "Your teams could not be loaded.",
+  "createTeamButton": "New team",
+  "createTeamTitle": "New team",
+  "teamNameLabel": "Team name",
+  "createTeamSubmit": "Create",
+  "teamCreated": "Team created.",
+  "teamRoleOwner": "Owner",
+  "teamRoleEditor": "Editor",
+  "teamRoleViewer": "Viewer",
+  "teamMemberCount": "{count, plural, =1{1 member} other{{count} members}}",
+  "@teamMemberCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "teamLoadError": "This team could not be loaded.",
+  "teamGoneTitle": "Team not available",
+  "teamGoneBody": "This team no longer exists, or you are no longer a member.",
+  "backToTeams": "Back to your teams",
+  "notesEmptyTitle": "No notes yet",
+  "notesEmptyBodyWriter": "Add the first note for your team.",
+  "notesEmptyBodyViewer": "Notes your team adds appear here.",
+  "notesLoadError": "The notes could not be loaded.",
+  "newNoteButton": "New note",
+  "membersTooltip": "Members",
+  "accountTooltip": "Account",
+  "viewerReadOnlyNotice": "You can read these notes. Ask the owner for editor access to write.",
+  "noteEditorNewTitle": "New note",
+  "noteEditorEditTitle": "Edit note",
+  "noteEditorReadTitle": "Note",
+  "noteTitleLabel": "Title",
+  "noteBodyLabel": "Note",
+  "noteSaved": "Note saved.",
+  "noteDeleted": "Note deleted.",
+  "deleteNoteTooltip": "Delete note",
+  "deleteNoteTitle": "Delete this note?",
+  "deleteNoteBody": "The note is removed for everyone in the team. This cannot be undone.",
+  "noteNotFound": "This note no longer exists.",
+  "noteUpdatedAt": "Updated {date}",
+  "@noteUpdatedAt": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "membersTitle": "Members",
+  "membersPrivacyNote": "Profiles are private, so other members are shown by their account id.",
+  "memberYou": "You",
+  "addMemberButton": "Add member",
+  "addMemberTitle": "Add a member",
+  "addMemberSubmit": "Add",
+  "memberRoleLabel": "Role",
+  "memberAdded": "Member added.",
+  "removeMemberTooltip": "Remove member",
+  "removeMemberTitle": "Remove this member?",
+  "removeMemberBody": "They lose access to the team's notes. The notes they wrote stay.",
+  "removeMemberConfirm": "Remove",
+  "memberRemoved": "Member removed.",
+  "leaveTeamButton": "Leave team",
+  "leaveTeamTitle": "Leave this team?",
+  "leaveTeamBody": "You lose access to its notes. The owner can add you again.",
+  "leaveTeamConfirm": "Leave",
+  "teamLeft": "You left the team.",
+  "accountTitle": "Account",
+  "accountLoadError": "Your profile could not be loaded.",
+  "profileSection": "Profile",
+  "privacySection": "Your data",
+  "exportDataTitle": "Export my data",
+  "exportDataBody": "Get a copy of your profile, your teams and the notes you wrote.",
+  "exportDataButton": "Export",
+  "exportReadyTitle": "Your data",
+  "exportSummary": "Teams: {teams} · Notes: {notes}",
+  "@exportSummary": {
+    "placeholders": {
+      "teams": {
+        "type": "int"
+      },
+      "notes": {
+        "type": "int"
+      }
+    }
+  },
+  "copyToClipboard": "Copy",
+  "copiedToClipboard": "Copied to the clipboard.",
+  "deleteAccountTitle": "Delete my account",
+  "deleteAccountBody": "Deletes your profile and the teams only you are in, removes you from other teams and anonymises the notes you wrote.",
+  "deleteAccountButton": "Delete account",
+  "deleteAccountConfirmTitle": "Delete your account?",
+  "deleteAccountConfirmBody": "Your account and data are deleted for good. This cannot be undone.",
+  "deleteAccountConfirm": "Delete for good",
+  "accountDeleted": "Your account was deleted.",
+  "errorInvalidCredential": "The email address or password is not right.",
+  "errorEmailAlreadyInUse": "There is already an account with this email address.",
+  "errorWeakPassword": "Choose a stronger password.",
+  "errorTooManyRequests": "Too many attempts. Wait a moment and try again.",
+  "errorNotAuthenticated": "Your session has ended. Sign in again.",
+  "errorRecentSignIn": "Sign in again to confirm it is you.",
+  "errorEmailNotVerifiedYet": "Your email is not verified yet. Open the link in the email first.",
+  "errorNetwork": "No connection. Check your network and try again.",
+  "errorInvalidInput": "Some input was not accepted. Check it and try again.",
+  "errorOperationKeyReused": "This action was already sent with other details. Start it again.",
+  "errorNotTeamOwner": "Only the team owner can do this.",
+  "errorRemoveNotAllowed": "You are not allowed to remove this member.",
+  "errorMemberEmailNotFound": "There is no account with this email address.",
+  "errorAlreadyMember": "This person is already a member.",
+  "errorMemberNotVerified": "This person has not verified their email yet.",
+  "errorMemberNotFound": "This person is no longer a member.",
+  "errorCannotRemoveOwner": "The team owner cannot be removed.",
+  "errorMemberLookupFailed": "The account could not be looked up. Try again.",
+  "errorOwnsTeamWithMembers": "{count, plural, =1{You own a team that still has other members. Remove them first, then delete your account.} other{You own {count} teams that still have other members. Remove them first, then delete your account.}}",
+  "@errorOwnsTeamWithMembers": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "errorAccountDeletionIncomplete": "Your data was deleted, but removing the sign-in did not finish. Try again to complete it.",
+  "errorPermissionDenied": "You do not have access to this.",
+  "errorTeamNotFound": "This team no longer exists.",
+  "errorTeamDataInvalid": "This team's data is damaged and cannot be changed.",
+  "errorTeamNameInvalid": "Enter a team name of at most {max} characters.",
+  "@errorTeamNameInvalid": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errorNoteTitleInvalid": "Enter a title of at most {max} characters.",
+  "@errorNoteTitleInvalid": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "errorUnexpected": "Something went wrong. Try again.",
+  "routeNotFoundTitle": "Page not found",
+  "routeNotFoundBody": "This page does not exist.",
+  "misconfiguredBuildTitle": "This build cannot connect",
+  "misconfiguredBuildBody": "It points at a demo Firebase project, which exists only on the local emulators, but it was built without them. Rebuild it with USE_EMULATOR=true or point it at a real Firebase project.",
+  "discardChangesTitle": "Discard changes?",
+  "discardChangesBody": "Your changes to this note are not saved yet.",
+  "discardChangesKeepEditing": "Keep editing",
+  "discardChangesConfirm": "Discard",
+  "noteCreateNotAllowedTitle": "You can't add notes to this team",
+  "noteCreateNotAllowedBody": "You can read this team's notes. Ask the owner for editor access to add notes.",
+  "backToTeam": "Back to the team",
+  "renameTeamTooltip": "Rename team",
+  "renameTeamTitle": "Rename team",
+  "teamRenamed": "Team renamed.",
+  "deleteTeamTooltip": "Delete team",
+  "deleteTeamTitle": "Delete this team?",
+  "deleteTeamBody": "The team, all its notes and its audit log are deleted for good. This cannot be undone.",
+  "deleteTeamConfirm": "Delete team",
+  "teamDeleted": "Team deleted.",
+  "deleteTeamBlockedTitle": "Remove the other members first",
+  "deleteTeamBlockedBody": "A team can only be deleted when you are its only member. Remove the other members on the members screen, then delete the team.",
+  "deleteTeamBlockedMembersButton": "Go to members",
+  "errorTeamHasOtherMembers": "Remove the other members first, then delete the team."
+}

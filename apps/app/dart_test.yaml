@@ -1,0 +1,4 @@
+# Pixel-snapshot tests are platform-dependent; none exist yet, the tag is declared so one can be added without a config change.
+tags:
+  golden:
+    description: Pixel-snapshot / visual-regression tests (platform-pinned).

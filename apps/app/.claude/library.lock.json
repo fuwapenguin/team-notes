@@ -1,0 +1,580 @@
+{
+  "items": {
+    "agents/bug-hunter.md": {
+      "item": "agents/bug-hunter",
+      "installed": "4b7b6c9df6e1446c"
+    },
+    "agents/security.md": {
+      "item": "agents/security",
+      "installed": "d9e2d1780df50b36"
+    },
+    "agents/code-reviewer.md": {
+      "item": "agents/code-reviewer",
+      "installed": "16d0baa0448c4abd"
+    },
+    "agents/testing.md": {
+      "item": "agents/testing",
+      "installed": "f772282ef260b652"
+    },
+    "agents/test-coverage-auditor.md": {
+      "item": "agents/test-coverage-auditor",
+      "installed": "53066ea465e3f278"
+    },
+    "agents/regression-hunter.md": {
+      "item": "agents/regression-hunter",
+      "installed": "e4fa8a7c7f14c7e5"
+    },
+    "agents/documentation.md": {
+      "item": "agents/documentation",
+      "installed": "f8f342b966474d4e"
+    },
+    "agents/feature-planner.md": {
+      "item": "agents/feature-planner",
+      "installed": "4ada946173c000c9"
+    },
+    "agents/launch-gate.md": {
+      "item": "agents/launch-gate",
+      "installed": "04bc1a6ba1b8e019"
+    },
+    "agents/compliance.md": {
+      "item": "agents/compliance",
+      "installed": "59c0734982724e78"
+    },
+    "agents/compliance-drafter.md": {
+      "item": "agents/compliance-drafter",
+      "installed": "edc4f9f175096adb"
+    },
+    "agents/app-performance-auditor.md": {
+      "item": "agents/app-performance-auditor",
+      "installed": "f6c5fa5f90cceba1"
+    },
+    "agents/finding-verifier.md": {
+      "item": "agents/finding-verifier",
+      "installed": "bd9bec9beaec6310"
+    },
+    "commands/review-diff.md": {
+      "item": "commands/review-diff",
+      "installed": "67d1596a7283d391"
+    },
+    "commands/audit-change.md": {
+      "item": "commands/audit-change",
+      "installed": "ed3540e2a3b7ddd3"
+    },
+    "commands/test-feature.md": {
+      "item": "commands/test-feature",
+      "installed": "17d0ae9c53116221"
+    },
+    "commands/spec.md": {
+      "item": "commands/spec",
+      "installed": "e0eba0662ea52e66"
+    },
+    "commands/new-feature.md": {
+      "item": "commands/new-feature",
+      "installed": "43a782669f23da32"
+    },
+    "commands/upgrade-deps.md": {
+      "item": "commands/upgrade-deps",
+      "installed": "b0b5be068c14a8a7"
+    },
+    "skills/secret-detector-patterns/examples.md": {
+      "item": "skills/secret-detector-patterns",
+      "installed": "c5672f07936b61ce"
+    },
+    "skills/secret-detector-patterns/SKILL.md": {
+      "item": "skills/secret-detector-patterns",
+      "installed": "cdf07485a9c1966d"
+    },
+    "skills/github-actions/SKILL.md": {
+      "item": "skills/github-actions",
+      "installed": "5c632efd45124fd6"
+    },
+    "skills/dependency-upgrade/SKILL.md": {
+      "item": "skills/dependency-upgrade",
+      "installed": "f1d30ffd5f9fd46e"
+    },
+    "skills/supply-chain/SKILL.md": {
+      "item": "skills/supply-chain",
+      "installed": "1fd27904edd0b3c1"
+    },
+    "skills/secure-sdlc/references/threat-model-template.md": {
+      "item": "skills/secure-sdlc",
+      "installed": "429feeca0071a3c6"
+    },
+    "skills/secure-sdlc/SKILL.md": {
+      "item": "skills/secure-sdlc",
+      "installed": "0e78f64cfe5b9799"
+    },
+    "skills/definition-of-done/SKILL.md": {
+      "item": "skills/definition-of-done",
+      "installed": "9a7891fcde997196"
+    },
+    "skills/ci-security-controls/references/workflow-snippets.md": {
+      "item": "skills/ci-security-controls",
+      "installed": "8049e4cd235ab7c7"
+    },
+    "skills/ci-security-controls/SKILL.md": {
+      "item": "skills/ci-security-controls",
+      "installed": "9b1498805a0a2e38"
+    },
+    "rules/tests.md": {
+      "item": "rules/tests",
+      "installed": "70f6e3763a906059"
+    },
+    "rules/secrets.md": {
+      "item": "rules/secrets",
+      "installed": "db96de7525c3f523"
+    },
+    "rules/git.md": {
+      "item": "rules/git",
+      "installed": "ed810aef91a9d8c8"
+    },
+    "hooks/protect-secrets.sh": {
+      "item": "hooks/protect-secrets.sh",
+      "installed": "d666c84a88598766"
+    },
+    "hooks/tests/protect-secrets.test.sh": {
+      "item": "hooks/protect-secrets.sh",
+      "installed": "d4666490909d9d3a"
+    },
+    "hooks/protect-prod.sh": {
+      "item": "hooks/protect-prod.sh",
+      "installed": "7a05b3b669720ef7"
+    },
+    "hooks/tests/protect-prod.test.sh": {
+      "item": "hooks/protect-prod.sh",
+      "installed": "8a03e3f759b859b2"
+    },
+    "hooks/block-credential-leak.sh": {
+      "item": "hooks/block-credential-leak.sh",
+      "installed": "0c0ce7a20313103b"
+    },
+    "hooks/tests/block-credential-leak.test.sh": {
+      "item": "hooks/block-credential-leak.sh",
+      "installed": "08f2ef32f9db7c5b"
+    },
+    "hooks/agent-write-guard.sh": {
+      "item": "hooks/agent-write-guard.sh",
+      "installed": "2a26da31e42ad56d"
+    },
+    "hooks/tests/agent-write-guard.test.sh": {
+      "item": "hooks/agent-write-guard.sh",
+      "installed": "2cd6b366188836ac"
+    },
+    "hooks/session-digest.sh": {
+      "item": "hooks/session-digest.sh",
+      "installed": "5924e03cb2d81ac4"
+    },
+    "hooks/tests/session-digest.test.sh": {
+      "item": "hooks/session-digest.sh",
+      "installed": "a6c3c870beb2da0d"
+    },
+    "hooks/agent-lifecycle.sh": {
+      "item": "hooks/agent-lifecycle.sh",
+      "installed": "3f89fefdc2d11939"
+    },
+    "hooks/tests/agent-lifecycle.test.sh": {
+      "item": "hooks/agent-lifecycle.sh",
+      "installed": "8404a5da13fa40b6"
+    },
+    "hooks/audit-config.sh": {
+      "item": "hooks/audit-config.sh",
+      "installed": "d0fdd13e9a532175"
+    },
+    "hooks/tests/audit-config.test.sh": {
+      "item": "hooks/audit-config.sh",
+      "installed": "9b04493e0f46d617"
+    },
+    "hooks/block-work-context-comments.sh": {
+      "item": "hooks/block-work-context-comments.sh",
+      "installed": "8753a085ac53bb14"
+    },
+    "hooks/tests/block-work-context-comments.test.sh": {
+      "item": "hooks/block-work-context-comments.sh",
+      "installed": "5922a4f4ae961e7f"
+    },
+    "hooks/compliance-register-warn.sh": {
+      "item": "hooks/compliance-register-warn.sh",
+      "installed": "5a86cf5967666d54"
+    },
+    "hooks/tests/compliance-register-warn.test.sh": {
+      "item": "hooks/compliance-register-warn.sh",
+      "installed": "53e18ab4913fcb33"
+    },
+    "hooks/setup-health.sh": {
+      "item": "hooks/setup-health.sh",
+      "installed": "1ff474ea0a9bafec"
+    },
+    "hooks/tests/setup-health.test.sh": {
+      "item": "hooks/setup-health.sh",
+      "installed": "db50878f00ba94c2"
+    },
+    "hooks/actions-pin-warn.sh": {
+      "item": "hooks/actions-pin-warn.sh",
+      "installed": "4f31e434186cffbd"
+    },
+    "hooks/tests/actions-pin-warn.test.sh": {
+      "item": "hooks/actions-pin-warn.sh",
+      "installed": "9ef19acc03a2df90"
+    },
+    "skills/flutter-clean-architecture/examples.md": {
+      "item": "skills/flutter-clean-architecture",
+      "installed": "e95dfda7f86e847d"
+    },
+    "skills/flutter-clean-architecture/SKILL.md": {
+      "item": "skills/flutter-clean-architecture",
+      "installed": "cddd0aad7e831442"
+    },
+    "skills/riverpod-development/examples.md": {
+      "item": "skills/riverpod-development",
+      "installed": "39e774daee7c8995"
+    },
+    "skills/riverpod-development/hooks.md": {
+      "item": "skills/riverpod-development",
+      "installed": "22e395f1359f4f93"
+    },
+    "skills/riverpod-development/SKILL.md": {
+      "item": "skills/riverpod-development",
+      "installed": "0079f20af1f5a325"
+    },
+    "skills/freezed-models/examples.md": {
+      "item": "skills/freezed-models",
+      "installed": "746007c6649d655c"
+    },
+    "skills/freezed-models/reference.md": {
+      "item": "skills/freezed-models",
+      "installed": "408c2d4c7de85be3"
+    },
+    "skills/freezed-models/SKILL.md": {
+      "item": "skills/freezed-models",
+      "installed": "710b95108b406f7d"
+    },
+    "skills/error-handling/examples.md": {
+      "item": "skills/error-handling",
+      "installed": "cbf6491b775163c3"
+    },
+    "skills/error-handling/reference.md": {
+      "item": "skills/error-handling",
+      "installed": "cbeffa68f215fc18"
+    },
+    "skills/error-handling/SKILL.md": {
+      "item": "skills/error-handling",
+      "installed": "757b821174b8cbc3"
+    },
+    "skills/constants-management/reference.md": {
+      "item": "skills/constants-management",
+      "installed": "cbc795a244ed9121"
+    },
+    "skills/constants-management/SKILL.md": {
+      "item": "skills/constants-management",
+      "installed": "16186d53983d9d0a"
+    },
+    "skills/localization/arb-parity-test.md": {
+      "item": "skills/localization",
+      "installed": "f6a897f45337fab3"
+    },
+    "skills/localization/SKILL.md": {
+      "item": "skills/localization",
+      "installed": "e90687e75903ff6a"
+    },
+    "skills/styling-theming/reference.md": {
+      "item": "skills/styling-theming",
+      "installed": "bc831707ba695aa0"
+    },
+    "skills/styling-theming/SKILL.md": {
+      "item": "skills/styling-theming",
+      "installed": "ad43dfa827630c56"
+    },
+    "skills/ui-components/examples.md": {
+      "item": "skills/ui-components",
+      "installed": "fe599c5e48155de8"
+    },
+    "skills/ui-components/SKILL.md": {
+      "item": "skills/ui-components",
+      "installed": "4910fe59ed5b94e6"
+    },
+    "skills/animations/SKILL.md": {
+      "item": "skills/animations",
+      "installed": "3e53c19835d8a560"
+    },
+    "skills/go-router-navigation/SKILL.md": {
+      "item": "skills/go-router-navigation",
+      "installed": "0b6204806aa5d93f"
+    },
+    "skills/resilient-list-loading/SKILL.md": {
+      "item": "skills/resilient-list-loading",
+      "installed": "4542906854d6f38b"
+    },
+    "skills/pagination-search-patterns/examples.md": {
+      "item": "skills/pagination-search-patterns",
+      "installed": "be0a1813577f25f1"
+    },
+    "skills/pagination-search-patterns/SKILL.md": {
+      "item": "skills/pagination-search-patterns",
+      "installed": "6dd121a6c072c097"
+    },
+    "skills/firestore-security-patterns/examples.md": {
+      "item": "skills/firestore-security-patterns",
+      "installed": "41561d543bb72531"
+    },
+    "skills/firestore-security-patterns/SKILL.md": {
+      "item": "skills/firestore-security-patterns",
+      "installed": "20d14838d1019cb0"
+    },
+    "skills/firebase-helper/converters.md": {
+      "item": "skills/firebase-helper",
+      "installed": "38083d64583330c7"
+    },
+    "skills/firebase-helper/SKILL.md": {
+      "item": "skills/firebase-helper",
+      "installed": "5725bdab399d06d6"
+    },
+    "skills/firebase-gcp/SKILL.md": {
+      "item": "skills/firebase-gcp",
+      "installed": "8b401f599cee6387"
+    },
+    "skills/authentication-flow/SKILL.md": {
+      "item": "skills/authentication-flow",
+      "installed": "3066b2bf141a3ffd"
+    },
+    "skills/privacy-and-compliance/reference.md": {
+      "item": "skills/privacy-and-compliance",
+      "installed": "d6198fe951a23a0c"
+    },
+    "skills/privacy-and-compliance/SKILL.md": {
+      "item": "skills/privacy-and-compliance",
+      "installed": "e467b7c1feb2c430"
+    },
+    "skills/unit-testing/examples.md": {
+      "item": "skills/unit-testing",
+      "installed": "7951980509e3d707"
+    },
+    "skills/unit-testing/reference.md": {
+      "item": "skills/unit-testing",
+      "installed": "f3bb2b74a8b1b7e6"
+    },
+    "skills/unit-testing/SKILL.md": {
+      "item": "skills/unit-testing",
+      "installed": "b978d1fb3ef02748"
+    },
+    "skills/firebase-test-doubles/references/fake-cloud-firestore.md": {
+      "item": "skills/firebase-test-doubles",
+      "installed": "71475b2a47180483"
+    },
+    "skills/firebase-test-doubles/references/firebase-auth-mocks.md": {
+      "item": "skills/firebase-test-doubles",
+      "installed": "ea28dfceec8e6bc0"
+    },
+    "skills/firebase-test-doubles/references/firebase-storage-mocks.md": {
+      "item": "skills/firebase-test-doubles",
+      "installed": "9002ae2606bee000"
+    },
+    "skills/firebase-test-doubles/references/google-sign-in-mocks.md": {
+      "item": "skills/firebase-test-doubles",
+      "installed": "316efc65c71d6a62"
+    },
+    "skills/firebase-test-doubles/SKILL.md": {
+      "item": "skills/firebase-test-doubles",
+      "installed": "9c7e6f0a8f9a1852"
+    },
+    "skills/accessibility-testing/SKILL.md": {
+      "item": "skills/accessibility-testing",
+      "installed": "961e2955fdf7a87f"
+    },
+    "skills/flutter-performance/SKILL.md": {
+      "item": "skills/flutter-performance",
+      "installed": "6597bad7a862b83e"
+    },
+    "skills/mobile-security-masvs/SKILL.md": {
+      "item": "skills/mobile-security-masvs",
+      "installed": "710051a2968b9b69"
+    },
+    "skills/app-check/SKILL.md": {
+      "item": "skills/app-check",
+      "installed": "db15c86e36f1e022"
+    },
+    "rules/ui.md": {
+      "item": "rules/ui",
+      "installed": "bd601969717e7abf"
+    },
+    "rules/repositories.md": {
+      "item": "rules/repositories",
+      "installed": "27193912444fa0ab"
+    },
+    "rules/firebase.md": {
+      "item": "rules/firebase",
+      "installed": "3552a9c05d958960"
+    },
+    "rules/localization.md": {
+      "item": "rules/localization",
+      "installed": "2ec284fed908a08a"
+    },
+    "rules/security-rules.md": {
+      "item": "rules/security-rules",
+      "installed": "ec288817529fbbe2"
+    },
+    "hooks/auto-format-dart.sh": {
+      "item": "hooks/auto-format-dart.sh",
+      "installed": "b1eb5a870080b508"
+    },
+    "hooks/tests/auto-format-dart.test.sh": {
+      "item": "hooks/auto-format-dart.sh",
+      "installed": "a69ff0c47c9b44ee"
+    },
+    "hooks/run-analyze.sh": {
+      "item": "hooks/run-analyze.sh",
+      "installed": "cb310de1bf2b27b2"
+    },
+    "hooks/tests/run-analyze.test.sh": {
+      "item": "hooks/run-analyze.sh",
+      "installed": "2b39c51e685cf38b"
+    },
+    "hooks/check-arb-parity.sh": {
+      "item": "hooks/check-arb-parity.sh",
+      "installed": "6f46f39cde342453"
+    },
+    "hooks/tests/check-arb-parity.test.sh": {
+      "item": "hooks/check-arb-parity.sh",
+      "installed": "9cb6ab6c24d70067"
+    },
+    "hooks/require-test-for-new-code.sh": {
+      "item": "hooks/require-test-for-new-code.sh",
+      "installed": "9e7987faedba18f1"
+    },
+    "hooks/tests/require-test-for-new-code.test.sh": {
+      "item": "hooks/require-test-for-new-code.sh",
+      "installed": "df15bb6190ddeae9"
+    },
+    "hooks/guard-build-filter.sh": {
+      "item": "hooks/guard-build-filter.sh",
+      "installed": "6c0c7f013a588d9c"
+    },
+    "hooks/tests/guard-build-filter.test.sh": {
+      "item": "hooks/guard-build-filter.sh",
+      "installed": "2fc96c984f4f1f33"
+    },
+    "agents/solution-architect.md": {
+      "item": "agents/solution-architect",
+      "installed": "b173c0e5baef2e27"
+    },
+    "agents/data-architect.md": {
+      "item": "agents/data-architect",
+      "installed": "54d583025aa7c49b"
+    },
+    "skills/api-contracts/references/contract-template.md": {
+      "item": "skills/api-contracts",
+      "installed": "e704c138b4ebbad2"
+    },
+    "skills/api-contracts/SKILL.md": {
+      "item": "skills/api-contracts",
+      "installed": "b6ddfed13e526d64"
+    },
+    "skills/data-retention-deletion/references/account-deletion-cascade.md": {
+      "item": "skills/data-retention-deletion",
+      "installed": "2c71f4f651b0ccf6"
+    },
+    "skills/data-retention-deletion/references/retention-schedule.md": {
+      "item": "skills/data-retention-deletion",
+      "installed": "ace64de2ccca8f17"
+    },
+    "skills/data-retention-deletion/SKILL.md": {
+      "item": "skills/data-retention-deletion",
+      "installed": "d57176d032268a98"
+    },
+    "skills/cloud-logging/references/queries-and-gcloud.md": {
+      "item": "skills/cloud-logging",
+      "installed": "3931b63887600c65"
+    },
+    "skills/cloud-logging/SKILL.md": {
+      "item": "skills/cloud-logging",
+      "installed": "c1ccb97851862d5a"
+    },
+    "skills/firebase-observability/references/consent-wiring.md": {
+      "item": "skills/firebase-observability",
+      "installed": "6cace6456ce85584"
+    },
+    "skills/firebase-observability/SKILL.md": {
+      "item": "skills/firebase-observability",
+      "installed": "97dc9277e95cda50"
+    },
+    "commands/pre-release.md": {
+      "item": "commands/pre-release",
+      "installed": "b31ab10c7b0383b3"
+    },
+    "skills/firestore-migrations/references/migration-plan.md": {
+      "item": "skills/firestore-migrations",
+      "installed": "02f8f87519cf5a0b"
+    },
+    "skills/firestore-migrations/SKILL.md": {
+      "item": "skills/firestore-migrations",
+      "installed": "9a22c14241fcb8b7"
+    },
+    "skills/firestore-backup-restore/references/restore-drill.md": {
+      "item": "skills/firestore-backup-restore",
+      "installed": "14d67146d5017c5c"
+    },
+    "skills/firestore-backup-restore/SKILL.md": {
+      "item": "skills/firestore-backup-restore",
+      "installed": "5954cfa6a018db15"
+    },
+    "agents/reliability-engineer.md": {
+      "item": "agents/reliability-engineer",
+      "installed": "5fd447c40838baa7"
+    }
+  },
+  "library": "shared Claude library (private, not part of this repo)",
+  "date": "2026-12-09",
+  "kits": [
+    "architecture-data",
+    "core",
+    "flutter-firebase"
+  ],
+  "stacks": [
+    "flutter"
+  ],
+  "values": {
+    "PROJECT_NAME": "Team Notes",
+    "PROJECT_SLUG": "team-notes",
+    "PROJECT_SUMMARY": "Open-source Flutter + Firebase template: team notes with roles, audit log and GDPR export/delete, running on the Firebase emulators",
+    "DOMAIN_RISKS": "multi-tenant team data (membership and roles enforced in Firestore rules); personal data in notes; GDPR export and erasure; audit log integrity and data minimisation",
+    "OWNER": "the owner",
+    "PROD_PROJECT_IDS": "none",
+    "DEV_PROJECT_IDS": "demo-team-notes",
+    "FLAVORS": "none (single emulator build)",
+    "MAIN_BRANCH": "main",
+    "SOURCE_DIRS": "lib/",
+    "TEST_COMMAND": "flutter test",
+    "ANALYZE_COMMAND": "dart analyze",
+    "LOCALES": "en, nl",
+    "DOCS_DIR": "../../docs/",
+    "LAUNCH_CHECKLIST_PATH": "../../docs/development/production-checklist.md",
+    "WIDGET_PREFIX": "Tn",
+    "TEST_DIRS": "test/",
+    "DART_PACKAGE": "team_notes",
+    "ANDROID_APP_ID": "dev.example.team_notes",
+    "IOS_BUNDLE_ID": "dev.example.teamNotes",
+    "FIREBASE_OPTIONS_DIR": "lib/data/firebase/",
+    "SMOKE_BASE_URL": "none",
+    "RULES_TEST_COMMAND": "cd ../backend/functions && npm run test:rules:emul",
+    "BACKEND_DIR": "../backend/functions/",
+    "LINT_COMMAND": "npm run lint",
+    "GCP_REGION": "europe-west4",
+    "FIRESTORE_LOCATION": "eur3",
+    "EMULATOR_PROJECT_ID": "demo-team-notes",
+    "ERROR_PREFIX": "TN",
+    "ERROR_CODE_FIELD": "code",
+    "TIME_ZONE": "Europe/Amsterdam",
+    "AUDIT_RETENTION": "365 days",
+    "DEFAULT_CURRENCY": "EUR",
+    "ANALYTICS_TOOL": "none",
+    "ERROR_TRACKER": "none (debugPrint + ErrorReportingService seam)",
+    "MARKETS": "EU",
+    "CREDENTIAL_FILES": "service-account*.json",
+    "EXTRA_PROTECTED_FILES": "",
+    "SENSITIVE_PATHS": "lib/data/repositories/firebase_functions/**",
+    "EVIDENCE_STORE": "none",
+    "DATA_PATHS": "lib/domain/constants/**, lib/data/repositories/**, lib/domain/**/*.dart",
+    "DATA_CLASSIFICATION_PATH": "../../docs/architecture/data/data-classification.md",
+    "CLASSIFICATION_CODE_LISTS": "none",
+    "RETENTION_POLICY_PATH": "../../docs/architecture/data/retention.md"
+  }
+}
