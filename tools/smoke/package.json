@@ -1,0 +1,15 @@
+{
+  "name": "team-notes-smoke",
+  "private": true,
+  "description": "Post-deploy smoke test: opens the deployed web app and checks that it boots to the sign-in screen.",
+  "type": "module",
+  "engines": {
+    "node": "24"
+  },
+  "scripts": {
+    "smoke": "node smoke.mjs"
+  },
+  "dependencies": {
+    "playwright": "1.65.2"
+  }
+}

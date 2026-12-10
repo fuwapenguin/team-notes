@@ -1,0 +1,26 @@
+# EXAMPLE: the full PR suite (pr_checks.yml: secret scan, app, backend incl. the emulator tests)
+# every night at 03:00 UTC on dev. It catches breakage from dependency and tooling drift
+# (new runner images, Flutter or npm releases, emulator updates) between PRs, before the next PR hits it.
+# Scheduled runs always use the default branch, which is dev; a manual dispatch runs on the branch
+# picked in the Run workflow menu (dev by default).
+# Scheduled runs do nothing until the repository variable TN_ENABLE_SCHEDULED_CHECKS is "true";
+# a manual dispatch always runs.
+name: Example - Nightly checks
+
+on:
+  schedule:
+    - cron: "0 3 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: example-nightly-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  checks:
+    if: github.event_name == 'workflow_dispatch' || vars.TN_ENABLE_SCHEDULED_CHECKS == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/pr_checks.yml

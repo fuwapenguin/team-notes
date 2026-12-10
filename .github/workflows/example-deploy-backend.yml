@@ -11,6 +11,9 @@
 #      set the variables TN_GCP_WIF_PROVIDER and TN_GCP_DEPLOY_SA (Workload Identity Federation).
 #   3. To deploy on merge, replace `workflow_dispatch` with `push` on the three branches and
 #      derive the environment from the branch instead of the input.
+# After the deploy, the same job checks that every function exported by the build is listed by
+# `firebase functions:list` for the target project (functions/scripts/verify_deployed_functions.mjs).
+# It is a step, not a separate job, so a production run asks its reviewers only once.
 name: Example - Deploy backend
 
 on:
@@ -107,3 +110,11 @@ jobs:
         env:
           TARGET: ${{ inputs.environment }}
         run: firebase deploy --non-interactive --only firestore,functions --project "$TARGET"
+
+      - name: Every exported function is deployed
+        env:
+          TARGET: ${{ inputs.environment }}
+        run: |
+          # On a CLI error the JSON carries the message; the script reports it and fails.
+          firebase functions:list --json --non-interactive --project "$TARGET" > "$RUNNER_TEMP/functions-list.json" || true
+          node functions/scripts/verify_deployed_functions.mjs "$RUNNER_TEMP/functions-list.json"
