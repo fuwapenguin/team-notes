@@ -1,4 +1,4 @@
-# Pixel-snapshot tests are platform-dependent; none exist yet, the tag is declared so one can be added without a config change.
+# Golden tests render per platform: the PNGs in test/golden/goldens are made on Windows, and CI compares them on windows-latest. Normal runs pass --exclude-tags golden.
 tags:
   golden:
     description: Pixel-snapshot / visual-regression tests (platform-pinned).

@@ -32,6 +32,7 @@ service-account*.json
 .flutter-plugins-dependencies
 .pub-cache/
 /apps/app/build/
+/apps/app/test/golden/failures/
 *.iml
 **/ios/Flutter/.last_build_id
 app.*.symbols

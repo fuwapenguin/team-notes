@@ -12,6 +12,8 @@
 #   3. Per environment set TN_GCP_WIF_PROVIDER and TN_GCP_DEPLOY_SA. Limit each environment to its
 #      own branch; `production` gets required reviewers.
 #   4. To deploy on merge, replace `workflow_dispatch` with `push` and derive the flavor from the branch.
+# After the deploy, example-smoke.yml opens https://<project id>.web.app (the default Hosting site of the
+# alias in .firebaserc) and checks that the app boots. It only alerts; it does not roll back.
 name: Example - Release web
 
 on:
@@ -71,6 +73,8 @@ jobs:
     permissions:
       contents: read
       id-token: write
+    outputs:
+      hosting_url: ${{ steps.hosting_url.outputs.value }}
     steps:
       - name: Checkout code
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -129,3 +133,24 @@ jobs:
         env:
           TARGET: ${{ needs.guard.outputs.environment }}
         run: firebase deploy --non-interactive --only hosting --project "$TARGET"
+
+      - name: Hosting URL of the deployed project
+        id: hosting_url
+        working-directory: apps/backend
+        env:
+          TARGET: ${{ needs.guard.outputs.environment }}
+        run: |
+          PROJECT_ID="$(jq -r --arg alias "$TARGET" '.projects[$alias] // empty' .firebaserc)"
+          if [ -z "$PROJECT_ID" ]; then
+            echo "::error::No project for the alias '$TARGET' in apps/backend/.firebaserc."
+            exit 1
+          fi
+          echo "value=https://${PROJECT_ID}.web.app" >> "$GITHUB_OUTPUT"
+
+  smoke:
+    needs: build-and-deploy
+    permissions:
+      contents: read
+    uses: ./.github/workflows/example-smoke.yml
+    with:
+      base_url: ${{ needs.build-and-deploy.outputs.hosting_url }}
