@@ -56,8 +56,8 @@ for line in "$@"; do
 
   if [ -n "$REMOTE_COMMIT" ]; then
     RANGE="$REMOTE_COMMIT..$LOCAL_COMMIT"
-  elif git rev-parse --verify --quiet origin/main >/dev/null; then
-    RANGE="origin/main..$LOCAL_COMMIT"
+  elif git rev-parse --verify --quiet origin/dev >/dev/null; then
+    RANGE="origin/dev..$LOCAL_COMMIT"
   else
     RANGE="$LOCAL_COMMIT --not --remotes"
   fi

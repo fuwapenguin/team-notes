@@ -6,12 +6,16 @@ Environments, what each merge deploys, versioning, signing, secrets, the product
 
 | Part | State |
 |---|---|
-| Emulators, tests, `pr_checks.yml` | Real; runs on every PR into `main` |
+| Emulators, tests, `pr_checks.yml` | Real; runs on every PR into and push to `dev`, `staging` and `main` |
+| Branches `dev`, `staging`, `main` with rulesets | Real; `dev` is the default branch |
+| `branch-flow.yml` | Real; required on PRs into `staging` and `main` |
+| `example-golden.yml` | Real; runs on PRs into `staging` or `main` with the label `run-golden`, or by hand |
+| `example-nightly.yml` | Runs by hand; the nightly schedule is switched off by `TN_ENABLE_SCHEDULED_CHECKS` |
 | Flavors `dev`, `staging`, `prod` (Android, web) | Real; all three use the emulator-only Firebase options |
 | iOS schemes | Not built; steps in [flavors.md](flavors.md#add-the-ios-schemes) |
 | `.firebaserc` aliases `development`, `staging`, `production` | Real file, placeholder ids (`demo-team-notes-dev`, `-stg`, `-prod`) |
 | `example-deploy-backend.yml`, `example-release-{android,ios,web}.yml` | Examples: manual dispatch only, switched off by `TN_ENABLE_RELEASE_WORKFLOWS`, placeholder secret names |
-| `example-branch-flow.yml` | Example: runs on PRs into `staging` and `main`, but its job is skipped unless `TN_ENFORCE_BRANCH_FLOW` is `true` |
+| `example-smoke.yml` | Example: called after a web deploy; the 6-hourly schedule is skipped unless `TN_SMOKE_URL` is set |
 | Firebase projects, GitHub environments, store listings, signing keys | Do not exist; you create them |
 
 Firebase uses the `demo-` prefix for demo projects, which have "no real Firebase configuration and no live resources" ([Firebase docs](https://firebase.google.com/docs/emulator-suite/use_hosting)); the placeholder ids are not projects you own, so the backend and web workflows have nothing of yours to deploy to even when switched on. The Android and iOS workflows use no project id; there only the switch and the missing secrets stop them.
@@ -40,10 +44,10 @@ The example workflows implement each column:
 
 | Workflow | Does |
 |---|---|
-| `example-deploy-backend.yml` | `firebase deploy --only firestore,functions --project <environment>` after lint, build and unit tests |
+| `example-deploy-backend.yml` | `firebase deploy --only firestore,functions --project <environment>` after lint, build and unit tests, then checks that every exported function is deployed |
 | `example-release-android.yml` | `flutter build appbundle --flavor <flavor>`, signs it, uploads to the Play track |
 | `example-release-ios.yml` | `flutter build ipa --flavor <flavor>`, signs it, uploads to TestFlight |
-| `example-release-web.yml` | `flutter build web -t lib/main_<flavor>.dart`, deploys to Firebase Hosting |
+| `example-release-web.yml` | `flutter build web -t lib/main_<flavor>.dart`, deploys to Firebase Hosting, then runs `example-smoke.yml` against `https://<project id>.web.app` |
 
 Today they only run by hand (`workflow_dispatch`) and stop in their first job unless the repository variable `TN_ENABLE_RELEASE_WORKFLOWS` is `true`. Each one also refuses to run when the chosen environment does not match the branch it was started from (`production` only from `refs/heads/main`). That check lives in the workflow file, which anyone with write access can change on their own branch, so the real boundary is on the GitHub environments: limit each one to its branch (below; for a private repository this depends on your plan, see [the plan caveat](#the-explicit-yes-for-production)). To deploy on merge, replace `workflow_dispatch` with `push` on the matching branch and derive the environment from the branch name.
 
@@ -98,7 +102,8 @@ Never in the repo: gitleaks runs in CI (`secret-scan`) and in the pre-push hook.
 | Name (placeholder) | Kind | Used by |
 |---|---|---|
 | `TN_ENABLE_RELEASE_WORKFLOWS` | repository variable | all example release workflows (switch) |
-| `TN_ENFORCE_BRANCH_FLOW` | repository variable | `example-branch-flow.yml` (switch) |
+| `TN_ENABLE_SCHEDULED_CHECKS` | repository variable | `example-nightly.yml` (switch for the schedule) |
+| `TN_SMOKE_URL` | repository variable | `example-smoke.yml` (URL for the scheduled smoke test) |
 | `TN_BUILD_NUMBER_OFFSET` | repository variable | Android and iOS release workflows (added to the run number) |
 | `TN_GCP_WIF_PROVIDER`, `TN_GCP_DEPLOY_SA` | environment variables | backend and web deploys (Workload Identity Federation; no key file) |
 | `TN_ANDROID_KEYSTORE_B64`, `TN_ANDROID_KEYSTORE_PASSWORD`, `TN_ANDROID_KEY_ALIAS`, `TN_ANDROID_KEY_PASSWORD` | environment secrets | Android signing |

@@ -3,14 +3,20 @@ name: PR Checks
 on:
   pull_request:
     branches:
+      - dev
+      - staging
       - main
   push:
     branches:
+      - dev
+      - staging
       - main
   workflow_dispatch:
+  workflow_call:
 
+# In a called run `github.workflow` is the caller's name, so a nightly run never cancels a push run.
 concurrency:
-  group: pr-checks-${{ github.event.pull_request.number || github.ref }}
+  group: pr-checks-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 permissions:
@@ -88,7 +94,7 @@ jobs:
         run: dart format --output=none --set-exit-if-changed lib test
 
       - name: Flutter Test (with coverage)
-        run: flutter test --coverage
+        run: flutter test --coverage --exclude-tags golden
 
   backend:
     runs-on: ubuntu-latest
