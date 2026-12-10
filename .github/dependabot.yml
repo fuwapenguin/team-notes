@@ -16,6 +16,10 @@ updates:
     directory: /apps/backend/ci/firebase-cli
     schedule:
       interval: monthly
+  - package-ecosystem: npm
+    directory: /tools/smoke
+    schedule:
+      interval: monthly
   - package-ecosystem: github-actions
     directory: /
     schedule:

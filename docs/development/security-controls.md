@@ -1,6 +1,6 @@
 # Security controls in this template
 
-What is built in, and where to find the proof. This is a description of the template, not a certification or an audit result.
+What is built in, and where to find the proof. Which gate in the development flow catches which risk is in [gates.md](../workflow/gates.md). This is a description of the template, not a certification or an audit result.
 
 | Control | Where | Proof |
 |---|---|---|
@@ -16,11 +16,12 @@ What is built in, and where to find the proof. This is a description of the temp
 | Secrets never in the repo | `.gitignore`, gitleaks in CI | CI `secret-scan` job, `.githooks/pre-push` |
 | Dependency updates | Dependabot (pub, npm, actions) | `.github/dependabot.yml` |
 | Pinned toolchain | Flutter 3.50.2, firebase-tools 15.38.1, Node major 24 in CI | `.github/workflows/pr_checks.yml`, `apps/backend/ci/firebase-cli/package.json` |
+| Protected branches: PR with required checks, no force push or deletion, promotion only `dev` → `staging` → `main` | GitHub rulesets, `.github/workflows/branch-flow.yml` | [git-workflow.md](git-workflow.md#protection-rulesets) |
+| Third-party actions pinned to a commit SHA | `.github/workflows/*.yml` | `actions-pin-warn.sh` hook, review |
 | EU processing region | functions in `europe-west4` (ADR 0001) | `apps/backend/functions/src` |
 
 ## Add for a real deployment
 - Firebase App Check (Play Integrity / App Attest) enforced on Firestore and Functions
 - Firestore database in an EU location; backups with a retention policy
-- Branch protection: pull requests with the CI checks required before merge ([git-workflow.md](git-workflow.md#protection-rulesets))
 - Monitoring and alerting (with personal data scrubbed before it leaves the device)
 - A mobile security self-check against OWASP MASVS for the specific app, with its scope written down

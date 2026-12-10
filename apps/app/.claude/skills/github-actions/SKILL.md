@@ -25,16 +25,19 @@ point at real projects (`../../docs/development/flavors.md`). The repository use
 
 | Workflow | Trigger | Does |
 |---|---|---|
-| `pr_checks.yml` | PR into `main`, push to `main`, manual | `secret-scan` (gitleaks), `app`, `backend` jobs |
-| `example-branch-flow.yml` | PR into `staging` or `main` | `branch-flow`: PR into `staging` only from `dev`, into `main` only from `staging`, no forks |
-| `example-deploy-backend.yml` | manual only | rules, indexes, functions to one environment |
+| `pr_checks.yml` | PR into and push to `dev`, `staging`, `main`; manual; called by other workflows | `secret-scan` (gitleaks), `app`, `backend` jobs |
+| `branch-flow.yml` | PR into `staging` or `main` | `branch-flow`: PR into `staging` only from `dev`, into `main` only from `staging`, no forks (required check) |
+| `example-golden.yml` | PR into `staging` or `main` with label `run-golden`; manual | golden tests on Windows |
+| `example-nightly.yml` | daily 03:00 UTC (if `TN_ENABLE_SCHEDULED_CHECKS` is `true`); manual | calls `pr_checks.yml` on `dev` |
+| `example-smoke.yml` | called after a web deploy; manual; every 6 h (if `TN_SMOKE_URL` is set) | Playwright boot check of the web app |
+| `example-deploy-backend.yml` | manual only | rules, indexes, functions to one environment, then a check that every function deployed |
 | `example-release-android.yml` | manual only | signed AAB to a Play track (`internal`, `alpha`, `production` as draft) |
 | `example-release-ios.yml` | manual only | signed IPA to TestFlight (needs the iOS schemes) |
-| `example-release-web.yml` | manual only | web build to Firebase Hosting |
+| `example-release-web.yml` | manual only | web build to Firebase Hosting, then `example-smoke.yml` |
 
-The `example-*` workflows are off by default. The release and deploy ones stop in their first job unless
+The release and deploy ones stop in their first job unless
 the repository variable `TN_ENABLE_RELEASE_WORKFLOWS` is `true`, and refuse a flavor or environment started
-from another branch. `branch-flow` is skipped unless `TN_ENFORCE_BRANCH_FLOW` is `true`. None has a `paths:` filter.
+from another branch. None has a `paths:` filter.
 
 ## The `app` job
 
