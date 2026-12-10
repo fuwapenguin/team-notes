@@ -1,7 +1,8 @@
 #!/bin/bash
 # .githooks/pre-push
 # Every push, any branch: scans the pushed commits for secrets (secret-scan.sh).
-# A push to main also runs `dart analyze --fatal-infos`, `flutter test` and the backend unit tests.
+# A push to dev, staging or main also runs `dart analyze --fatal-infos`, `flutter test --exclude-tags golden`
+# and the backend unit tests.
 # Bypass in a genuine emergency with `git push --no-verify` and justify it in the PR.
 #
 # Enable once per clone:
@@ -10,7 +11,7 @@
 
 set -e
 
-PROTECTED_BRANCHES="^(refs/heads/)?main$"
+PROTECTED_BRANCHES="^(refs/heads/)?(dev|staging|main)$"
 
 PUSHED_REFS=()
 TOUCHES_PROTECTED=0
@@ -27,7 +28,7 @@ bash "$ROOT/.githooks/secret-scan.sh" "${PUSHED_REFS[@]}"
 
 [ "$TOUCHES_PROTECTED" -eq 0 ] && exit 0
 
-echo "pre-push: main detected — running analyze and tests"
+echo "pre-push: push to dev, staging or main — running analyze and tests"
 CLAUDE_PROJECT_DIR="$ROOT/apps/app" bash "$ROOT/apps/app/.claude/hooks/compliance-register-warn.sh" || true
 
 # `dart analyze`, not `flutter analyze`: the latter drops riverpod_lint findings.
@@ -36,7 +37,7 @@ if ! (cd "$ROOT/apps/app" && dart analyze --fatal-infos); then
   exit 1
 fi
 
-if ! (cd "$ROOT/apps/app" && flutter test); then
+if ! (cd "$ROOT/apps/app" && flutter test --exclude-tags golden); then
   echo "pre-push: app tests failed."
   exit 1
 fi

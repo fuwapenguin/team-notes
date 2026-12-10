@@ -1,0 +1,63 @@
+# EXAMPLE: golden (pixel-snapshot) tests of the app, run on demand instead of on every PR.
+# Goldens render differently per OS, so they run on Windows, where the PNGs in
+# apps/app/test/golden/goldens were generated (`flutter test --update-goldens --tags golden test/golden`).
+# It runs for a pull request into staging or main only while the PR carries the label `run-golden`
+# (adding the label starts it; later pushes re-run it), or by manual dispatch. It needs no secrets
+# and no write token, so it has no switch variable.
+# On a failure the diff images from apps/app/test/golden/failures are uploaded as the artifact
+# `golden-failures`. If the change is intended, regenerate the PNGs on Windows and commit them.
+name: Example - Golden tests
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled]
+    branches:
+      - staging
+      - main
+
+concurrency:
+  group: example-golden-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  FLUTTER_VERSION: "3.50.2"
+
+jobs:
+  golden:
+    if: github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'run-golden')
+    runs-on: windows-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: apps/app
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: "stable"
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Golden tests
+        run: flutter test --tags golden test/golden
+
+      - name: Upload the failure images
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: golden-failures
+          path: apps/app/test/golden/failures/
+          if-no-files-found: ignore
+          retention-days: 7

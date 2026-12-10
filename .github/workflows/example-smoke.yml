@@ -1,0 +1,67 @@
+# EXAMPLE: smoke test of a deployed web app (tools/smoke/smoke.mjs, Playwright).
+# It opens the base URL, waits for Flutter to boot, turns on the accessibility tree and checks the
+# page title and the sign-in heading. No login, no credentials, no secrets.
+# It only alerts: a failure turns the run red, it never blocks a merge or rolls a deploy back.
+# Runs:
+#   - called by example-release-web.yml after its deploy, with the Hosting URL;
+#   - by manual dispatch, with any base URL;
+#   - every 6 hours against the repository variable TN_SMOKE_URL; skipped while it is not set.
+name: Example - Smoke test web
+
+on:
+  workflow_call:
+    inputs:
+      base_url:
+        description: URL of the deployed web app
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      base_url:
+        description: URL of the deployed web app
+        type: string
+        required: true
+  schedule:
+    - cron: "0 */6 * * *"
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "24"
+
+jobs:
+  smoke:
+    if: github.event_name != 'schedule' || vars.TN_SMOKE_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: tools/smoke
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: tools/smoke/package-lock.json
+
+      - name: Install Playwright (pinned) and Chromium
+        run: |
+          npm ci --no-audit --no-fund
+          npx playwright install --with-deps --only-shell chromium
+
+      - name: Smoke test
+        env:
+          BASE_URL: ${{ github.event_name == 'schedule' && vars.TN_SMOKE_URL || inputs.base_url }}
+        run: |
+          if [ -z "$BASE_URL" ]; then
+            echo "::error::No URL to test."
+            exit 1
+          fi
+          node smoke.mjs "$BASE_URL"

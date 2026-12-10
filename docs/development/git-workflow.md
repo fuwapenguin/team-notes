@@ -2,7 +2,7 @@
 
 Branches, protection, commits, pull requests and tags for Team Notes. What each merge deploys is in [deployment.md](deployment.md).
 
-**State of this template:** the repository uses `main` only. The three-branch flow below is the setup for a real deployment; [Adopting the flow](#adopting-the-flow) lists the switches to flip.
+The three branches, the checks and the rulesets below are live in this repository. Only the deploys are examples, because there are no real Firebase projects ([deployment.md](deployment.md#what-is-real-in-this-repo-and-what-is-an-example)). The flow explained stage by stage, with every check, is in [docs/workflow/](../workflow/overview.md).
 
 ## Branches
 
@@ -25,7 +25,7 @@ Production only receives what has been on staging, and staging only what has bee
 
 ## Protection (rulesets)
 
-Set these as repository rulesets (Settings, Rules, Rulesets), one per branch, with no bypass list:
+Each branch has a repository ruleset (Settings, Rules, Rulesets) with no bypass list:
 
 | Rule | `dev` | `staging` | `main` |
 |---|---|---|---|
@@ -36,19 +36,19 @@ Set these as repository rulesets (Settings, Rules, Rulesets), one per branch, wi
 | Required checks | `secret-scan`, `app`, `backend` | same, plus `branch-flow` | same, plus `branch-flow` |
 | Allowed merge methods | merge or squash | merge only | merge only |
 
-- **Required checks** are the job names in `.github/workflows/pr_checks.yml` (`secret-scan`, `app`, `backend`) and in `.github/workflows/example-branch-flow.yml` (`branch-flow`). A check that is not marked required only warns; mark `branch-flow` required, or a PR from the wrong branch can still be merged.
+- **Required checks** are the job names in `.github/workflows/pr_checks.yml` (`secret-scan`, `app`, `backend`) and in `.github/workflows/branch-flow.yml` (`branch-flow`). A check that is not marked required only warns; mark `branch-flow` required, or a PR from the wrong branch can still be merged.
 - **Merge commits for promotions.** Squashing `dev` into `staging` creates new commits that `dev` never gets, and the next promotion conflicts. Use "Create a merge commit" for `dev` -> `staging` and `staging` -> `main`.
 - **Production deploys** also wait for a required reviewer on the `production` GitHub environment ([deployment.md](deployment.md#the-explicit-yes-for-production)). On GitHub Free, Pro or Team that works only in a public repository; for a private one, use a plan that has it or deploy production by hand (same section).
 
 ## Promotion order check
 
-`.github/workflows/example-branch-flow.yml` runs on pull requests into `staging` and `main`. It fails when:
+`.github/workflows/branch-flow.yml` runs on pull requests into `staging` and `main`. It fails when:
 
 - the PR into `staging` does not come from `dev`;
 - the PR into `main` does not come from `staging`;
 - the PR comes from a fork (a fork can also have a branch named `dev`).
 
-It reads only the branch names: no checkout, no secrets, and an empty token (`permissions: {}`). That makes it safe to run on every pull request, but in this one-branch template it would fail every PR into `main`, so it only runs when the repository variable `TN_ENFORCE_BRANCH_FLOW` is `true`. A job skipped by its `if:` counts as passed for a required check, and GitHub does not document whether repository variables reach runs from fork PRs, so the fork rule above holds only after you delete the job's `if:` line ([Adopting the flow](#adopting-the-flow)). Until then a fork PR may skip the check and pass.
+It reads only the branch names: no checkout, no secrets, and an empty token (`permissions: {}`), so it is safe to run on every pull request, fork PRs included. The rulesets on `staging` and `main` make it a required check.
 
 ## Branch names
 
@@ -92,9 +92,9 @@ git config core.hooksPath .githooks
 ```
 
 - **Every push, any branch:** `.githooks/secret-scan.sh` scans the pushed commits with gitleaks. Install gitleaks first; without it the push is refused.
-- **A push to `main`:** also `dart analyze --fatal-infos`, `flutter test` and the backend unit tests (`npm test`).
+- **A push to `dev`, `staging` or `main`:** also `dart analyze --fatal-infos`, the app tests (golden tests excluded) and the backend unit tests (`npm test`).
 
-Bypass only in a real emergency with `git push --no-verify`, and say why in the PR. When you adopt the three branches, widen `PROTECTED_BRANCHES` in the hook to `^(refs/heads/)?(dev|staging|main)$` so pushes to `dev` and `staging` run the checks too.
+Bypass only in a real emergency with `git push --no-verify`, and say why in the PR.
 
 ## Merge conflicts
 
@@ -121,12 +121,10 @@ Never force-push `dev`, `staging` or `main`; the rulesets block it.
 
 There is no shortcut into `main`. A fix goes `fix/...` -> `dev` -> `staging` -> `main` like any change, just quickly. If a rollback is faster than a fix, see [deployment.md](deployment.md#rollback).
 
-## Adopting the flow
+## Setting up the flow in your own copy
 
-1. Create `dev` and `staging` from `main` and push them.
-2. Make `dev` the default branch, so new PRs and Dependabot updates target it.
-3. Add `dev` and `staging` to the `pull_request` and `push` branch lists in `.github/workflows/pr_checks.yml` (today it runs only for `main`).
-4. Set the repository variable `TN_ENFORCE_BRANCH_FLOW` to `true`.
-5. Remove the `if:` line from the `branch-flow` job in `.github/workflows/example-branch-flow.yml`, so the check always runs, fork PRs included (the file's header explains why).
-6. Create the three rulesets from the table above.
-7. Widen `PROTECTED_BRANCHES` in `.githooks/pre-push`.
+This repository already runs the flow. In a copy of it, check that:
+
+1. `dev` and `staging` exist, and `dev` is the default branch, so new PRs and Dependabot updates target it.
+2. The three rulesets from [Protection](#protection-rulesets) exist; GitHub does not copy rulesets with a template.
+3. The `production` GitHub environment has required reviewers before any deploy workflow is switched on ([deployment.md](deployment.md#the-explicit-yes-for-production)).
