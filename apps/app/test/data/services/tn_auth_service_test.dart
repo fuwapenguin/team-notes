@@ -135,6 +135,64 @@ void main() {
         await expectLater(service.sendEmailVerification(), throwsA(isA<TooManyRequestsException>()));
       });
 
+      test('confirmEmailVerified signs out and rethrows when the account is gone', () async {
+        when(authRepository.currentUserId).thenReturn('u1');
+        when(authRepository.reloadEmailVerified()).thenThrow(AccountUnavailableException());
+        await expectLater(service.confirmEmailVerified(), throwsA(isA<AccountUnavailableException>()));
+        verify(authRepository.signOut()).called(1);
+      });
+
+      test('signOutIfAccountUnavailable signs out when the account is gone', () async {
+        when(authRepository.currentUserId).thenReturn('u1');
+        when(authRepository.verifyCurrentUser()).thenThrow(AccountUnavailableException());
+        await service.signOutIfAccountUnavailable();
+        verify(authRepository.signOut()).called(1);
+      });
+
+      test('signOutIfAccountUnavailable keeps a different account that signed in during a slow check', () async {
+        var userId = 'u1';
+        when(authRepository.currentUserId).thenAnswer((_) => userId);
+        when(authRepository.verifyCurrentUser()).thenAnswer((_) async {
+          userId = 'u2';
+          throw AccountUnavailableException();
+        });
+        await service.signOutIfAccountUnavailable();
+        verifyNever(authRepository.signOut());
+      });
+
+      test('confirmEmailVerified keeps a different account that signed in during a slow check', () async {
+        var userId = 'u1';
+        when(authRepository.currentUserId).thenAnswer((_) => userId);
+        when(authRepository.reloadEmailVerified()).thenAnswer((_) async {
+          userId = 'u2';
+          throw AccountUnavailableException();
+        });
+        await expectLater(service.confirmEmailVerified(), throwsA(isA<AccountUnavailableException>()));
+        verifyNever(authRepository.signOut());
+      });
+
+      test('signOutIfAccountUnavailable keeps the session when the account checks out', () async {
+        await service.signOutIfAccountUnavailable();
+        verify(authRepository.verifyCurrentUser()).called(1);
+        verifyNever(authRepository.signOut());
+      });
+
+      for (final error in [NetworkUnavailableException(), UnexpectedException(), UnknownAuthException()]) {
+        test('signOutIfAccountUnavailable keeps the session on ${error.runtimeType}', () async {
+          when(authRepository.verifyCurrentUser()).thenThrow(error);
+          await expectLater(service.signOutIfAccountUnavailable(), completes);
+          verifyNever(authRepository.signOut());
+        });
+      }
+
+      test('signOutIfAccountUnavailable does not throw when the sign-out itself fails', () async {
+        when(authRepository.currentUserId).thenReturn('u1');
+        when(authRepository.verifyCurrentUser()).thenThrow(AccountUnavailableException());
+        when(authRepository.signOut()).thenThrow(NetworkUnavailableException());
+        await expectLater(service.signOutIfAccountUnavailable(), completes);
+        verify(authRepository.signOut()).called(1);
+      });
+
       test('a failed sign-up creates no profile', () async {
         when(authRepository.signUp(email: anyNamed('email'), password: anyNamed('password'))).thenThrow(EmailAlreadyInUseException());
         await expectLater(service.signUp(displayName: 'Ada', email: 'ada@example.com', password: 'secret1'), throwsA(isA<EmailAlreadyInUseException>()));

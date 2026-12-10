@@ -245,6 +245,13 @@ class MockAuthRepository extends _i1.Mock implements _i10.AuthRepository {
   ) as _i9.Future<bool>);
 
   @override
+  _i9.Future<void> verifyCurrentUser() => (super.noSuchMethod(
+    Invocation.method(#verifyCurrentUser, []),
+    returnValue: _i9.Future<void>.value(),
+    returnValueForMissingStub: _i9.Future<void>.value(),
+  ) as _i9.Future<void>);
+
+  @override
   _i9.Future<void> deleteCurrentUser() => (super.noSuchMethod(
     Invocation.method(#deleteCurrentUser, []),
     returnValue: _i9.Future<void>.value(),
@@ -569,6 +576,13 @@ class MockTnAuthService extends _i1.Mock implements _i20.TnAuthService {
   @override
   _i9.Future<void> confirmEmailVerified() => (super.noSuchMethod(
     Invocation.method(#confirmEmailVerified, []),
+    returnValue: _i9.Future<void>.value(),
+    returnValueForMissingStub: _i9.Future<void>.value(),
+  ) as _i9.Future<void>);
+
+  @override
+  _i9.Future<void> signOutIfAccountUnavailable() => (super.noSuchMethod(
+    Invocation.method(#signOutIfAccountUnavailable, []),
     returnValue: _i9.Future<void>.value(),
     returnValueForMissingStub: _i9.Future<void>.value(),
   ) as _i9.Future<void>);

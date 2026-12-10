@@ -106,10 +106,43 @@ class TnAuthService {
     await _authRepository.sendEmailVerification();
   }
 
-  /// Throws [EmailNotVerifiedException] while the link has not been opened.
+  /// Throws [EmailNotVerifiedException] while the link has not been opened, and signs out when the account itself is gone.
   Future<void> confirmEmailVerified() async {
-    final verified = await _authRepository.reloadEmailVerified();
+    final checkedUserId = currentUserId;
+    final bool verified;
+    try {
+      verified = await _authRepository.reloadEmailVerified();
+    } on AccountUnavailableException catch (e) {
+      debugPrint('confirmEmailVerified: account unavailable: $e');
+      await _signOutUnavailableAccount(checkedUserId: checkedUserId);
+      rethrow;
+    }
     if (!verified) throw EmailNotVerifiedException();
+  }
+
+  /// Signs out when Firebase says the signed-in account was deleted, disabled or revoked. An offline or unknown failure keeps the session,
+  /// so this never throws.
+  Future<void> signOutIfAccountUnavailable() async {
+    final checkedUserId = currentUserId;
+    try {
+      await _authRepository.verifyCurrentUser();
+    } on AccountUnavailableException catch (e) {
+      debugPrint('signOutIfAccountUnavailable: account unavailable: $e');
+      await _signOutUnavailableAccount(checkedUserId: checkedUserId);
+    } catch (e, stackTrace) {
+      debugPrint('Error in signOutIfAccountUnavailable: $e\n$stackTrace');
+    }
+  }
+
+  Future<void> _signOutUnavailableAccount({required String? checkedUserId}) async {
+    // A slow check must not sign out someone who signed in as another account meanwhile.
+    if (checkedUserId == null || currentUserId != checkedUserId) return;
+    try {
+      await _authRepository.signOut();
+    } catch (e, stackTrace) {
+      debugPrint('Error in _signOutUnavailableAccount: $e\n$stackTrace');
+      _errorReporter.report(error: e, stack: stackTrace, operation: 'signOutUnavailableAccount');
+    }
   }
 
   Future<void> _rollBackSignUp() async {

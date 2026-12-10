@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:team_notes/data/helpers/error_type_log.dart';
 import 'package:team_notes/data/helpers/firebase_helper.dart';
 import 'package:team_notes/data/services/analytics/error_reporting_service.dart';
+import 'package:team_notes/domain/constants/backend_errors.dart';
 import 'package:team_notes/domain/exceptions/auth_exceptions.dart';
 import 'package:team_notes/domain/repository_interfaces/auth_repository.dart';
 
@@ -115,8 +116,7 @@ class FirebaseAuthRepository implements AuthRepository {
       return true;
     } on FirebaseAuthException catch (e, stackTrace) {
       debugPrint('Error in reloadEmailVerified: ${e.code}\n$stackTrace');
-      _errorReporter.maybeReportFirebase(cause: e, stack: stackTrace, operation: 'reloadEmailVerified');
-      throw FirebaseHelper.getExceptionFromErrorCode(code: e.code, details: null);
+      throw _currentUserException(cause: e, stack: stackTrace, operation: 'reloadEmailVerified');
     } on AuthException {
       rethrow;
     } catch (e, stackTrace) {
@@ -124,6 +124,31 @@ class FirebaseAuthRepository implements AuthRepository {
       _errorReporter.report(error: e, stack: stackTrace, operation: 'reloadEmailVerified');
       throw UnknownAuthException();
     }
+  }
+
+  @override
+  Future<void> verifyCurrentUser() async {
+    try {
+      await _firebaseAuth.currentUser?.reload();
+    } on FirebaseAuthException catch (e, stackTrace) {
+      debugPrint('Error in verifyCurrentUser: ${e.code}\n$stackTrace');
+      throw _currentUserException(cause: e, stack: stackTrace, operation: 'verifyCurrentUser');
+    } catch (e, stackTrace) {
+      debugPrintErrorType(label: 'Error in verifyCurrentUser', error: e, stackTrace: stackTrace);
+      _errorReporter.report(error: e, stack: stackTrace, operation: 'verifyCurrentUser');
+      throw UnknownAuthException();
+    }
+  }
+
+  // For the signed-in account, user-not-found and user-disabled mean the account is gone, not a wrong password.
+  Exception _currentUserException({required FirebaseAuthException cause, required StackTrace stack, required String operation}) {
+    if (BackendErrors.authAccountUnavailableCodes.contains(cause.code)) {
+      final mapped = AccountUnavailableException();
+      _errorReporter.maybeReport(mappedError: mapped, cause: cause, stack: stack, operation: operation);
+      return mapped;
+    }
+    _errorReporter.maybeReportFirebase(cause: cause, stack: stack, operation: operation);
+    return FirebaseHelper.getExceptionFromErrorCode(code: cause.code, details: null);
   }
 
   @override

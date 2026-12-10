@@ -19,7 +19,7 @@ extension ExceptionTranslationHelper on Object {
       InvalidEmailException() => loc.emailInvalid,
       WeakPasswordException() => loc.errorWeakPassword,
       TooManyRequestsException() => loc.errorTooManyRequests,
-      UserNotAuthenticatedException() => loc.errorNotAuthenticated,
+      UserNotAuthenticatedException() || AccountUnavailableException() => loc.errorNotAuthenticated,
       RecentSignInRequiredException() => loc.errorRecentSignIn,
       EmailNotVerifiedException() => loc.errorEmailNotVerifiedYet,
       NetworkUnavailableException() => loc.errorNetwork,

@@ -34,6 +34,16 @@ class BackendErrors {
   static const String authTooManyRequests = 'too-many-requests';
   static const String authNetworkRequestFailed = 'network-request-failed';
   static const String authRequiresRecentLogin = 'requires-recent-login';
+  static const String authUserTokenExpired = 'user-token-expired';
+  static const String authInvalidUserToken = 'invalid-user-token';
+
+  // A check of the signed-in account answered with one of these: it was deleted, disabled or its session revoked.
+  static const Set<String> authAccountUnavailableCodes = {
+    authUserNotFound,
+    authUserDisabled,
+    authUserTokenExpired,
+    authInvalidUserToken,
+  };
 
   // Keys inside `details`.
   static const String detailsCode = 'code';

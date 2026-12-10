@@ -18,4 +18,7 @@ class RecentSignInRequiredException extends AuthException {}
 // The signed-in account has not opened its verification link yet.
 class EmailNotVerifiedException extends AuthException {}
 
+// Firebase no longer accepts the signed-in account: deleted, disabled or its session revoked elsewhere.
+class AccountUnavailableException extends AuthException {}
+
 class UnknownAuthException extends AuthException {}

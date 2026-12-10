@@ -3,6 +3,7 @@ import 'package:firebase_auth_mocks/firebase_auth_mocks.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mock_exceptions/mock_exceptions.dart';
 import 'package:team_notes/data/repositories/firebase_auth_repository.dart';
+import 'package:team_notes/domain/constants/backend_errors.dart';
 import 'package:team_notes/domain/exceptions/app_exceptions.dart';
 import 'package:team_notes/domain/exceptions/auth_exceptions.dart';
 
@@ -50,6 +51,13 @@ void main() {
     test('sendEmailVerification completes for the signed-in account', () async {
       await repository.signIn(email: 'ada@example.com', password: 'secret1');
       await expectLater(repository.sendEmailVerification(), completes);
+    });
+
+    test('verifyCurrentUser completes for a live account, and does nothing when signed out', () async {
+      await expectLater(repository.verifyCurrentUser(), completes);
+      await repository.signIn(email: 'ada@example.com', password: 'secret1');
+      await expectLater(repository.verifyCurrentUser(), completes);
+      expect(repository.currentUserId, 'u1');
     });
 
     test('reloadEmailVerified reports the reloaded state', () async {
@@ -140,6 +148,49 @@ void main() {
       );
       whenCalling(Invocation.method(#reload, null)).on(other.currentUser!).thenThrow(Exception('reload broke'));
       await expectLater(FirebaseAuthRepository(firebaseAuth: other).reloadEmailVerified(), throwsA(isA<UnknownAuthException>()));
+    });
+
+    for (final code in BackendErrors.authAccountUnavailableCodes) {
+      test('verifyCurrentUser maps $code to AccountUnavailableException', () async {
+        final other = MockFirebaseAuth(
+          signedIn: true,
+          mockUser: MockUser(uid: 'gone-$code', email: 'gone@example.com'),
+        );
+        whenCalling(Invocation.method(#reload, null)).on(other.currentUser!).thenThrow(FirebaseAuthException(code: code));
+        await expectLater(FirebaseAuthRepository(firebaseAuth: other).verifyCurrentUser(), throwsA(isA<AccountUnavailableException>()));
+      });
+    }
+
+    test('verifyCurrentUser keeps network, unknown and non-Firebase failures apart from a gone account', () async {
+      final offline = MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(uid: 'offline', email: 'off@example.com'),
+      );
+      whenCalling(Invocation.method(#reload, null)).on(offline.currentUser!).thenThrow(FirebaseAuthException(code: BackendErrors.authNetworkRequestFailed));
+      await expectLater(FirebaseAuthRepository(firebaseAuth: offline).verifyCurrentUser(), throwsA(isA<NetworkUnavailableException>()));
+
+      final unknown = MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(uid: 'unknown', email: 'unk@example.com'),
+      );
+      whenCalling(Invocation.method(#reload, null)).on(unknown.currentUser!).thenThrow(FirebaseAuthException(code: 'internal-error'));
+      await expectLater(FirebaseAuthRepository(firebaseAuth: unknown).verifyCurrentUser(), throwsA(isA<UnexpectedException>()));
+
+      final broken = MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(uid: 'broken', email: 'br@example.com'),
+      );
+      whenCalling(Invocation.method(#reload, null)).on(broken.currentUser!).thenThrow(Exception('plugin missing'));
+      await expectLater(FirebaseAuthRepository(firebaseAuth: broken).verifyCurrentUser(), throwsA(isA<UnknownAuthException>()));
+    });
+
+    test('reloadEmailVerified maps a gone account to AccountUnavailableException, not a wrong password', () async {
+      final other = MockFirebaseAuth(
+        signedIn: true,
+        mockUser: MockUser(uid: 'deleted', email: 'del@example.com'),
+      );
+      whenCalling(Invocation.method(#reload, null)).on(other.currentUser!).thenThrow(FirebaseAuthException(code: BackendErrors.authUserNotFound));
+      await expectLater(FirebaseAuthRepository(firebaseAuth: other).reloadEmailVerified(), throwsA(isA<AccountUnavailableException>()));
     });
 
     test('signOut maps a network failure', () async {
