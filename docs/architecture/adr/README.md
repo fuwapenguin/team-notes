@@ -1,6 +1,6 @@
 # Decision records
 
-One file per decision that still binds the code or the way we work. Format and process: `.claude/agents/solution-architect.md` in either app. Status `proposed` means it waits for the owner to confirm it says what was decided; an agent never accepts a record on its own.
+One file per decision that still binds the code or the way we work. Format and process: `.claude/agents/solution-architect.md` in either app. Status `proposed` means it waits for the owner to confirm it says what was decided; an agent never accepts a record on its own. These records were drafted while the template was built and accepted together on 2026-12-10, when it was made public, so they share that date.
 
 | # | Decision | Status | Area | In short |
 |---|---|---|---|---|

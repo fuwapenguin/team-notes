@@ -1,8 +1,30 @@
 # Team Notes
 
+[![PR Checks](https://github.com/fuwapenguin/team-notes/actions/workflows/pr_checks.yml/badge.svg?branch=main)](https://github.com/fuwapenguin/team-notes/actions/workflows/pr_checks.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 **This is an example project that shows how I (StefanCG) build and ship apps.** It's a small but complete product: a Flutter app and a Firebase backend for shared team notes. But the product isn't the point. The point is the way of working around it: how a change moves from my editor to production, and which automatic checks run at each step to catch security problems and bugs before users do.
 
 Everything runs on the Firebase Emulator Suite with the demo project `demo-team-notes`, so you can clone it and run it without a Google Cloud account. Use it as a template, or just read how the pieces fit together.
+
+<p>
+  <img src="docs/images/sign-in.png" width="200" alt="Sign-in screen">
+  <img src="docs/images/teams.png" width="200" alt="List of teams with role and member count">
+  <img src="docs/images/notes.png" width="200" alt="Notes of a team">
+  <img src="docs/images/editor.png" width="200" alt="Editing a note">
+</p>
+
+## Where to look first
+
+If you have ten minutes, these show the engineering best:
+
+| What | Where |
+|---|---|
+| Membership changes that are safe to retry, checked for ownership before any lookup, and race-free against account deletion | [`member_functions.ts`](apps/backend/functions/src/firestore/team/member_functions.ts) |
+| Deny-by-default security rules with field whitelists, size limits and server timestamps | [`firestore.rules`](apps/backend/firestore.rules) |
+| Tests that check every deny as well as every allow, and side effects as well as return values | [rules tests](apps/backend/functions/src/__tests__/rules), [function tests](apps/backend/functions/src/__tests__/online/firestore/team/member_functions.online.test.ts) |
+| GDPR export and erasure, with shared notes kept but anonymised | [`account_export.ts`](apps/backend/functions/src/auth/account_export.ts), [`account_erasure.ts`](apps/backend/functions/src/auth/account_erasure.ts), [ADR 0006](docs/architecture/adr/0006-anonymise-shared-notes-on-erasure.md) |
+| CI that fails closed: pinned actions, a checksum-verified secret scanner, stale generated code fails the build | [`pr_checks.yml`](.github/workflows/pr_checks.yml) |
+| Every risk mapped to the gates that catch it | [Gates by risk](docs/workflow/gates.md) |
 
 ## The flow at a glance
 
@@ -22,9 +44,9 @@ flowchart LR
 | Stage | What triggers it | What runs | Catches |
 |---|---|---|---|
 | 1. While coding | Every edit and every turn of the AI assistant | Formatting, analyzer or lint, secret and production guards, missing tests, missing translations | Mistakes at the moment they are made |
-| 2. Before a push | `git push` | Secret scan on every branch; analyzer and tests on pushes to `dev`, `staging` and `main` | Secrets and broken builds, before they reach GitHub |
-| 3. Pull request | A PR into `dev`, `staging` or `main` | CI: secret scan, app checks, backend checks with emulator tests; review routine. Into `staging` or `main` also: branch order, golden tests by label | Regressions, a wrong promotion order, unreviewed code |
-| 4. Promotion | Merging `dev` → `staging` → `main` | The same CI on the promoted code; a deploy per environment; a person approves production | Anything that only shows once changes are combined |
+| 2. Before a push | `git push` of a branch | Secret scan, analyzer, app tests and backend unit tests | Secrets and broken builds, before they reach GitHub |
+| 3. Pull request | A PR into `dev`, `staging` or `main` | CI: secret scan, app checks, backend checks with emulator tests; review routine. Into `staging` or `main` also: branch order, golden tests by label | Regressions, a wrong promotion order, issues a reviewer spots |
+| 4. Promotion | Merging `dev` → `staging` → `main` | The same CI on the promoted code; a deploy per environment and a person's approval for production (examples here) | Anything that only shows once changes are combined |
 | 5. After deploy | A deploy, or a schedule | Smoke test of the live web app; a check that every backend function landed | A deploy that "succeeded" but does not work |
 | 6. Continuously | Nightly schedule, Dependabot | The full suite on `dev`; dependency update PRs | Drift in tools and dependencies between changes |
 

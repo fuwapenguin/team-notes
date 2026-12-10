@@ -17,8 +17,6 @@ the test.
 |---|---|---|
 | `FirebaseFirestore` | `FakeFirebaseFirestore` (`fake_cloud_firestore`) | `references/fake-cloud-firestore.md` |
 | `FirebaseAuth`, `User` | `MockFirebaseAuth`, `MockUser` (`firebase_auth_mocks`) | `references/firebase-auth-mocks.md` |
-| `FirebaseStorage` | `MockFirebaseStorage` (`firebase_storage_mocks`) | `references/firebase-storage-mocks.md` |
-| `GoogleSignIn` | `MockGoogleSignIn` (`google_sign_in_mocks`) | `references/google-sign-in-mocks.md` |
 
 Each reference names the package version it was checked against. Confirm the installed version
 in `pubspec.lock` first; if it differs, check the package's changelog before relying on an API
@@ -56,10 +54,6 @@ repository interface one layer up for anything else.
 
 - Auth into Firestore: `FakeFirebaseFirestore(authObject: auth.authForFakeFirestore)` feeds the
   uid and claims into the fake's partial rules evaluation.
-- Google into Auth: `MockGoogleSignIn().authenticate()` gives an `idToken`; pass it through
-  `GoogleAuthProvider.credential` into `MockFirebaseAuth.signInWithCredential`.
-- Upload then write: a Storage upload followed by a Firestore write that fails must delete the
-  upload. Every such flow gets the orphan-rollback test in `references/firebase-storage-mocks.md`.
 
 ## Where the double stops
 

@@ -304,14 +304,6 @@
       "item": "skills/resilient-list-loading",
       "installed": "4542906854d6f38b"
     },
-    "skills/pagination-search-patterns/examples.md": {
-      "item": "skills/pagination-search-patterns",
-      "installed": "be0a1813577f25f1"
-    },
-    "skills/pagination-search-patterns/SKILL.md": {
-      "item": "skills/pagination-search-patterns",
-      "installed": "6dd121a6c072c097"
-    },
     "skills/firestore-security-patterns/examples.md": {
       "item": "skills/firestore-security-patterns",
       "installed": "41561d543bb72531"
@@ -363,14 +355,6 @@
     "skills/firebase-test-doubles/references/firebase-auth-mocks.md": {
       "item": "skills/firebase-test-doubles",
       "installed": "ea28dfceec8e6bc0"
-    },
-    "skills/firebase-test-doubles/references/firebase-storage-mocks.md": {
-      "item": "skills/firebase-test-doubles",
-      "installed": "9002ae2606bee000"
-    },
-    "skills/firebase-test-doubles/references/google-sign-in-mocks.md": {
-      "item": "skills/firebase-test-doubles",
-      "installed": "316efc65c71d6a62"
     },
     "skills/firebase-test-doubles/SKILL.md": {
       "item": "skills/firebase-test-doubles",
