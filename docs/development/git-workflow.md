@@ -37,6 +37,7 @@ Each branch has a repository ruleset (Settings, Rules, Rulesets) with no bypass 
 | Allowed merge methods | merge or squash | merge only | merge only |
 
 - **Required checks** are the job names in `.github/workflows/pr_checks.yml` (`secret-scan`, `app`, `backend`) and in `.github/workflows/branch-flow.yml` (`branch-flow`). A check that is not marked required only warns; mark `branch-flow` required, or a PR from the wrong branch can still be merged.
+- **Fork pull requests:** Settings, Actions, "Require approval for all external contributors", so a stranger's PR cannot run workflows (or rewrite the required checks it would run) before the owner has looked at it.
 - **Merge commits for promotions.** Squashing `dev` into `staging` creates new commits that `dev` never gets, and the next promotion conflicts. Use "Create a merge commit" for `dev` -> `staging` and `staging` -> `main`.
 - **Production deploys** also wait for a required reviewer on the `production` GitHub environment ([deployment.md](deployment.md#the-explicit-yes-for-production)). On GitHub Free, Pro or Team that works only in a public repository; for a private one, use a plan that has it or deploy production by hand (same section).
 
