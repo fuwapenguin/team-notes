@@ -13,7 +13,6 @@ skills:
   - firestore-security-patterns
   - firebase-gcp
   - freezed-models
-  - pagination-search-patterns
 hooks:
   PreToolUse:
     - matcher: "Edit|Write|MultiEdit"

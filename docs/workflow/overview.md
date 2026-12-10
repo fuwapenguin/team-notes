@@ -37,7 +37,7 @@ Details: [while-coding.md](while-coding.md).
 `.githooks/pre-push` runs on every `git push`:
 
 - **Every branch:** gitleaks scans the commits being pushed for secrets. Without gitleaks installed the push is refused.
-- **`dev`, `staging` and `main`:** also the analyzer, the app tests and the backend unit tests.
+- **Every branch push with commits:** also the analyzer, the app tests and the backend unit tests, so a broken feature branch never reaches a pull request.
 
 A secret that never leaves my machine never has to be rotated.
 

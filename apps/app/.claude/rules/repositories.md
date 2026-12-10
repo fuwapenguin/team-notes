@@ -11,8 +11,8 @@ paths:
 
 Repositories are the only files allowed to touch a Firebase SDK. Services orchestrate
 repositories and hold the business decisions; controllers call services. Detail: the
-`firebase-helper`, `error-handling`, `constants-management`, `freezed-models`,
-`pagination-search-patterns`, `resilient-list-loading` and `media-image-handling` skills.
+`firebase-helper`, `error-handling`, `constants-management`, `freezed-models` and
+`resilient-list-loading` skills.
 
 ## Shape
 - Repositories and services are `@Riverpod(keepAlive: true)` with a plain `Ref`; they hold no
