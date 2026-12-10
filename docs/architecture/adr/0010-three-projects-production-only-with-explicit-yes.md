@@ -21,7 +21,7 @@ Less setup. Testers then share dev with developers, or test on production.
 Cheapest. Test data and real data live side by side, and one wrong rule or script reaches real users.
 
 ## Recommendation
-A. The explicit yes for production has four parts: the pull request `staging` -> `main` (only `staging` may target `main`, `example-branch-flow.yml`), a required reviewer on the `production` GitHub environment, manual store releases (Play draft, App Store submission by hand), and the `protect-prod` hook for agents. Choose B instead if there are no outside testers.
+A. The explicit yes for production has four parts: the pull request `staging` -> `main` (only `staging` may target `main`, `branch-flow.yml`), a required reviewer on the `production` GitHub environment, manual store releases (Play draft, App Store submission by hand), and the `protect-prod` hook for agents. Choose B instead if there are no outside testers.
 
 Caveat: on GitHub Free, Pro and Team, required reviewers work only in public repositories, and environment secrets in private repositories need Pro, Team or Enterprise (GitHub's deployments-and-environments docs, quoted in `docs/development/deployment.md`). For a private repository, either use a plan that has them, make the repository public, or replace the reviewer with a production deploy by hand (ADR 0011 option C).
 

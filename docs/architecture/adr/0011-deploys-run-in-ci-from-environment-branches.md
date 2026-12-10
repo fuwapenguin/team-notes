@@ -26,7 +26,7 @@ A, with the production gate from ADR 0010 (merge from `staging` plus a required 
 - Easier: a deploy cannot overtake its tests; the branch shows what each environment runs.
 - Harder: deploys depend on GitHub Actions being available, and secrets need care per environment.
 - CI runs the Firebase CLI non-interactively, so a deploy that needs a confirmation (for example deleting a function that left the source) fails instead of asking. `--force` answers yes to all of them, deletions included; decide per project whether CI may do that.
-- Follow-up when adopted: switch the example workflows from `workflow_dispatch` to `push` on their branch, add `dev` and `staging` to `pr_checks.yml`, and make `branch-flow` a required check.
+- Follow-up when adopted: switch the example workflows from `workflow_dispatch` to `push` on their branch. Done on 2026-12-10: `dev` and `staging` exist, `pr_checks.yml` runs for all three branches, and `branch-flow` is a required check.
 
 ## Sources
 `.github/workflows/pr_checks.yml` · `.github/workflows/example-*.yml` · `docs/development/deployment.md` · ADR 0005, ADR 0010 · https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments
