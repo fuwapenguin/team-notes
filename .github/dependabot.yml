@@ -8,6 +8,10 @@ updates:
     directory: /apps/backend/functions
     schedule:
       interval: weekly
+    # The types follow the Node version in package.json engines; bump them together by hand.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
   - package-ecosystem: npm
     directory: /apps/backend/ci/firebase-cli
     schedule:
