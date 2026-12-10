@@ -52,6 +52,8 @@ Create an account in the app. New accounts must verify their email before they c
 
 If the emulator terminal shows `Failed to load function definition from source ... Timeout after 10000` (a busy machine, for example while Flutter compiles), the app's calls to the functions fail. Run `npm run build` in `apps/backend/functions` to make the emulator load them again, or start it with a longer limit in seconds: `FUNCTIONS_DISCOVERY_TIMEOUT=30 npm run serve`.
 
+On Windows, an Android build can fail with `Could not close incremental caches` and, further down the stack trace, `this and base files have different roots`. That happens when the project and the pub cache (by default `%LOCALAPPDATA%\Pub\Cache`) are on different drives: Kotlin's incremental compiler cannot relate paths across drives. Either keep both on one drive (set `PUB_CACHE` to a folder on the project's drive and run `flutter pub get` again), or turn off Kotlin incremental builds for your machine only by adding `kotlin.incremental=false` to `%USERPROFILE%\.gradle\gradle.properties`.
+
 ## Checks
 
 The same checks run in CI (`.github/workflows/pr_checks.yml`). App, from `apps/app`:
